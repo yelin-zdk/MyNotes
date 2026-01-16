@@ -522,6 +522,254 @@ docker compose exec frontend sh
 docker compose exec -u root backend sh
 ```
 
+## 部署常见错误及解决方案
+
+### 错误 1: Dockerfile 文件找不到
+
+**错误信息**：
+```
+target backend: failed to solve: failed to read dockerfile: open Dockerfile: no such file or directory
+```
+
+**原因分析**：
+- 本地代码已添加 Dockerfile，但未推送到远程仓库
+- 服务器上执行 `git pull` 时无法获取 Dockerfile 文件
+
+**解决方案**：
+```bash
+# 在本地开发机器上
+git status  # 检查是否有未推送的提交
+git push    # 推送所有提交到远程仓库
+
+# 在服务器上
+cd ~/projects/MyNotes
+git pull    # 拉取最新代码
+ls -la backend/Dockerfile frontend/Dockerfile  # 确认文件存在
+```
+
+**预防措施**：
+- 在服务器部署前，确保本地所有更改已提交并推送
+- 使用 `git log origin/main..HEAD` 检查未推送的提交
+
+---
+
+### 错误 2: docker-compose.yml 版本字段警告
+
+**警告信息**：
+```
+WARN[0000] /path/to/docker-compose.yml: the attribute `version` is obsolete,
+it will be ignored, please remove it to avoid potential confusion
+```
+
+**原因分析**：
+- Docker Compose V2 已不再需要 `version` 字段
+- 该字段在新版本中已被标记为过时
+
+**解决方案**：
+```bash
+# 编辑 docker-compose.yml 文件
+nano docker-compose.yml
+
+# 删除文件开头的这两行：
+# version: '3.8'
+# (空行)
+
+# 保存后提交更改
+git add docker-compose.yml
+git commit -m "Remove obsolete version field from docker-compose.yml"
+git push
+```
+
+---
+
+### 错误 3: git pull 时文件冲突
+
+**错误信息**：
+```
+error: The following untracked working tree files would be overwritten by merge:
+        docker-compose.yml
+Please move or remove them before you merge.
+Aborting
+```
+
+**原因分析**：
+- 服务器上存在未被 Git 追踪的同名文件
+- Git 无法自动覆盖该文件以避免数据丢失
+
+**解决方案**：
+```bash
+# 方案 1：备份并删除冲突文件
+mv docker-compose.yml docker-compose.yml.backup
+git pull
+
+# 方案 2：如果确认可以覆盖
+rm docker-compose.yml
+git pull
+
+# 方案 3：如果需要保留本地修改
+git stash  # 暂存本地更改
+git pull   # 拉取远程代码
+git stash pop  # 恢复本地更改（可能需要手动解决冲突）
+```
+
+**最佳实践**：
+- 首次部署时先 `git clone`，不要手动创建配置文件
+- 如有本地配置差异，使用 `.env` 文件而非修改源代码文件
+
+---
+
+### 错误 4: npm ci 参数过时
+
+**错误信息**：
+```
+RUN npm ci --only=production
+...
+failed to solve: process "/bin/sh -c npm ci --only=production" did not complete successfully: exit code: 1
+```
+
+**原因分析**：
+- npm 新版本中 `--only=production` 参数已废弃
+- 应该使用 `--omit=dev` 替代
+
+**解决方案**：
+```bash
+# 在本地修改 Dockerfile
+# 将 backend/Dockerfile 中的：
+RUN npm ci --only=production
+
+# 改为：
+RUN npm ci --omit=dev
+
+# 提交并推送
+git add backend/Dockerfile
+git commit -m "Update npm ci flag to use --omit=dev"
+git push
+
+# 在服务器上
+git pull
+docker compose build
+```
+
+---
+
+### 错误 5: MySQL 连接失败（容器环境）
+
+**错误信息**：
+```
+Error: connect ECONNREFUSED 10.0.0.8:3306
+```
+
+**原因分析**：
+- Docker 容器网络隔离，无法访问宿主机的 MySQL
+- 需要使用正确的网络配置
+
+**解决方案**：
+
+**选项 A：使用宿主机 MySQL**
+```yaml
+# docker-compose.yml 中修改 backend 服务
+backend:
+  environment:
+    - DB_HOST=host.docker.internal  # macOS/Windows
+    # 或
+    - DB_HOST=172.17.0.1  # Linux
+```
+
+**选项 B：使用 Docker MySQL 容器**
+```yaml
+# docker-compose.yml 中使用内置 MySQL 服务
+backend:
+  environment:
+    - DB_HOST=mysql  # 使用服务名
+  depends_on:
+    - mysql
+```
+
+---
+
+### 错误 6: 端口已被占用
+
+**错误信息**：
+```
+Error starting userland proxy: listen tcp 0.0.0.0:80: bind: address already in use
+```
+
+**解决方案**：
+```bash
+# 查看占用端口的进程
+sudo lsof -i :80
+sudo lsof -i :3000
+
+# 停止占用端口的服务
+sudo systemctl stop nginx    # 如果是 nginx
+sudo systemctl stop apache2  # 如果是 apache
+
+# 或者修改 docker-compose.yml 使用其他端口
+ports:
+  - "8080:80"  # 将主机 8080 端口映射到容器 80 端口
+```
+
+---
+
+### 错误 7: 权限不足错误
+
+**错误信息**：
+```
+Got permission denied while trying to connect to the Docker daemon socket
+```
+
+**解决方案**：
+```bash
+# 将当前用户添加到 docker 组
+sudo usermod -aG docker $USER
+
+# 刷新用户组（无需重新登录）
+newgrp docker
+
+# 验证
+docker ps
+```
+
+---
+
+### 调试技巧总结
+
+**1. 查看完整构建日志**
+```bash
+docker compose build --progress=plain --no-cache
+```
+
+**2. 分步调试**
+```bash
+# 只构建特定服务
+docker compose build backend
+docker compose build frontend
+
+# 单独启动服务
+docker compose up backend
+docker compose up frontend
+```
+
+**3. 检查网络连接**
+```bash
+# 进入容器测试网络
+docker compose exec backend sh
+ping mysql
+ping host.docker.internal
+curl http://backend:3000/api/health
+```
+
+**4. 清理缓存重新构建**
+```bash
+# 清理所有缓存
+docker compose down -v
+docker system prune -a
+docker compose build --no-cache
+docker compose up -d
+```
+
+---
+
 ## 总结
 
 完成以上步骤后，您的 MyNotes 应用应该已经成功部署到腾讯云服务器。
