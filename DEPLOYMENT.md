@@ -19,11 +19,11 @@ sudo apt update && sudo apt upgrade -y
 # 安装必要的依赖
 sudo apt install -y apt-transport-https ca-certificates curl software-properties-common
 
-# 添加 Docker 官方 GPG 密钥
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+# 添加 Docker GPG 密钥（使用阿里云镜像源，国内访问更稳定）
+curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
 
-# 添加 Docker 仓库
-echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+# 添加 Docker 仓库（使用阿里云镜像）
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://mirrors.aliyun.com/docker-ce/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
 # 安装 Docker
 sudo apt update
@@ -37,9 +37,38 @@ sudo systemctl enable docker
 docker --version
 docker compose version
 
+# 配置 Docker 镜像加速器（提高镜像拉取速度）
+sudo mkdir -p /etc/docker
+sudo tee /etc/docker/daemon.json <<-'EOF'
+{
+  "registry-mirrors": [
+    "https://mirror.ccs.tencentyun.com",
+    "https://registry.docker-cn.com",
+    "https://docker.mirrors.ustc.edu.cn"
+  ],
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "100m",
+    "max-file": "3"
+  }
+}
+EOF
+
+# 重启 Docker 服务使配置生效
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+
 # 将当前用户添加到 docker 组（可选，避免每次使用 sudo）
 sudo usermod -aG docker $USER
 newgrp docker
+```
+
+**注意**：如果上述阿里云镜像源仍然无法访问，可以尝试使用清华大学镜像源：
+```bash
+# 使用清华大学镜像源
+curl -fsSL https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 ```
 
 ### 2. 配置 MySQL 数据库
