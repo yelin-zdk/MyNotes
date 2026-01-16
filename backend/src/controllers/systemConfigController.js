@@ -72,6 +72,7 @@ class SystemConfigController {
       }
 
       // 如果更新的是访客形象配置,同步写入前端文件
+      let syncWarning = null;
       if (configKey === 'guestProfile') {
         try {
           const guestProfile = JSON.parse(configValue);
@@ -92,11 +93,14 @@ export const guestProfile: GuestProfile = ${JSON.stringify(guestProfile, null, 2
           console.log('Guest profile config synced to frontend file');
         } catch (err) {
           console.error('Failed to sync guest profile to frontend:', err);
-          // 不影响主流程,只记录错误
+          syncWarning = 'Config saved but frontend sync failed: ' + err.message;
         }
       }
 
-      res.json({ config });
+      res.json({
+        config,
+        warning: syncWarning
+      });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

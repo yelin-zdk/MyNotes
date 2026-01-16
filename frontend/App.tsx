@@ -221,7 +221,7 @@ const App: React.FC = () => {
     };
 
     loadData();
-  }, []);
+  }, [refreshNotes, refreshCollections]);
 
   // Load users only for SuperAdmin
   useEffect(() => {

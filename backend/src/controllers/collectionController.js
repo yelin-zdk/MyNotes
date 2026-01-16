@@ -79,7 +79,7 @@ class CollectionController {
           {
             model: Category,
             as: 'category',
-            attributes: ['id', 'name', 'slug']
+            attributes: ['id', 'name', 'slug', 'visibility']
           },
           {
             model: CollectionAttachment,
@@ -92,13 +92,20 @@ class CollectionController {
         order: [['createdAt', 'DESC']]
       });
 
+      // Filter collections based on category visibility
+      const filteredCollections = collections.filter(collection => {
+        if (!collection.category) return true;
+        const categoryVisibilityLevel = roleHierarchy[collection.category.visibility] || 0;
+        return userRoleLevel >= categoryVisibilityLevel;
+      });
+
       res.json({
-        collections,
+        collections: filteredCollections,
         pagination: {
-          total: count,
+          total: filteredCollections.length,
           page: parseInt(page),
           limit: parseInt(limit),
-          totalPages: Math.ceil(count / limit)
+          totalPages: Math.ceil(filteredCollections.length / limit)
         }
       });
     } catch (error) {
