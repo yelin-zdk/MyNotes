@@ -1,0 +1,520 @@
+# MyNotes Docker 部署文档
+
+## 服务器信息
+
+- **系统版本**: Ubuntu Server 24.04 LTS 64bit
+- **内网IP**: 10.0.0.8
+- **外网IP**: 175.24.163.40
+- **数据库**: MySQL 8.0+
+- **对象存储**: 腾讯云 COS
+
+## 前置要求
+
+### 1. 安装 Docker 和 Docker Compose
+
+```bash
+# 更新系统包
+sudo apt update && sudo apt upgrade -y
+
+# 安装必要的依赖
+sudo apt install -y apt-transport-https ca-certificates curl software-properties-common
+
+# 添加 Docker 官方 GPG 密钥
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+
+# 添加 Docker 仓库
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 安装 Docker
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+# 启动 Docker 服务
+sudo systemctl start docker
+sudo systemctl enable docker
+
+# 验证安装
+docker --version
+docker compose version
+
+# 将当前用户添加到 docker 组（可选，避免每次使用 sudo）
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+### 2. 配置 MySQL 数据库
+
+```bash
+# 安装 MySQL（如果未安装）
+sudo apt install -y mysql-server
+
+# 启动 MySQL 服务
+sudo systemctl start mysql
+sudo systemctl enable mysql
+
+# 登录 MySQL
+sudo mysql -u root -p
+
+# 执行以下 SQL 命令
+CREATE DATABASE IF NOT EXISTS MyNotes DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'MyNotes'@'localhost' IDENTIFIED BY 'Zdk@2026';
+GRANT ALL PRIVILEGES ON MyNotes.* TO 'MyNotes'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+### 3. 配置防火墙
+
+```bash
+# 允许 HTTP 和 HTTPS 流量
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 3000/tcp
+
+# 启用防火墙
+sudo ufw enable
+
+# 查看防火墙状态
+sudo ufw status
+```
+
+## 部署步骤
+
+### 1. 克隆项目代码
+
+```bash
+# 创建项目目录
+mkdir -p /opt/mynotes
+cd /opt/mynotes
+
+# 克隆代码（替换为您的 GitHub 仓库地址）
+git clone https://github.com/your-username/MyNotes.git .
+
+# 或者使用 scp 从本地上传
+# scp -r /path/to/MyNotes root@175.24.163.40:/opt/mynotes/
+```
+
+### 2. 配置环境变量
+
+```bash
+# 复制环境变量示例文件
+cp .env.example .env
+
+# 编辑环境变量文件
+nano .env
+```
+
+**重要配置项说明**：
+
+```bash
+# MySQL 根密码（用于 Docker MySQL 容器）
+MYSQL_ROOT_PASSWORD=your_strong_root_password
+
+# JWT 密钥（用于用户认证，建议使用随机字符串）
+# 生成方法：openssl rand -base64 32
+JWT_SECRET=your_generated_jwt_secret_key
+
+# 腾讯云 COS 配置
+COS_SECRET_ID=your_tencent_cloud_secret_id
+COS_SECRET_KEY=your_tencent_cloud_secret_key
+COS_BUCKET=your-bucket-name
+COS_REGION=ap-guangzhou
+
+# 数据库配置（使用本地 MySQL）
+DB_HOST=10.0.0.8
+DB_PORT=3306
+DB_NAME=MyNotes
+DB_USER=MyNotes
+DB_PASSWORD=Zdk@2026
+```
+
+### 3. 创建必要的目录
+
+```bash
+# 创建日志和上传目录
+mkdir -p backend/logs
+mkdir -p backend/uploads
+mkdir -p mysql/init
+
+# 设置权限
+chmod -R 755 backend/logs
+chmod -R 755 backend/uploads
+```
+
+### 4. 构建和启动服务
+
+```bash
+# 构建 Docker 镜像
+docker compose build
+
+# 启动所有服务
+docker compose up -d
+
+# 查看服务状态
+docker compose ps
+
+# 查看日志
+docker compose logs -f
+```
+
+### 5. 初始化数据库
+
+```bash
+# 进入后端容器
+docker compose exec backend sh
+
+# 运行数据库迁移（如果有迁移脚本）
+# npm run migrate
+
+# 创建初始管理员账户（根据您的应用逻辑）
+# node scripts/createAdmin.js
+
+# 退出容器
+exit
+```
+
+### 6. 验证部署
+
+```bash
+# 检查所有容器是否正常运行
+docker compose ps
+
+# 测试后端 API
+curl http://localhost:3000/api/health
+curl http://175.24.163.40:3000/api/health
+
+# 测试前端访问
+curl http://localhost
+curl http://175.24.163.40
+
+# 查看容器日志
+docker compose logs backend
+docker compose logs frontend
+```
+
+**访问应用**：
+- 前端地址：http://175.24.163.40
+- 后端 API：http://175.24.163.40:3000/api
+
+## 常见问题
+
+### 1. 容器无法启动
+
+```bash
+# 查看详细日志
+docker compose logs -f
+
+# 检查端口占用
+sudo netstat -tulpn | grep :80
+sudo netstat -tulpn | grep :3000
+
+# 重启服务
+docker compose restart
+```
+
+### 2. 数据库连接失败
+
+```bash
+# 检查 MySQL 服务状态
+sudo systemctl status mysql
+
+# 测试数据库连接
+mysql -h 10.0.0.8 -u MyNotes -p MyNotes
+
+# 检查数据库用户权限
+sudo mysql -u root -p
+SHOW GRANTS FOR 'MyNotes'@'localhost';
+```
+
+### 3. 前端无法访问后端 API
+
+检查 nginx 配置中的代理设置：
+```bash
+# 查看 nginx 配置
+docker compose exec frontend cat /etc/nginx/conf.d/default.conf
+
+# 重启前端容器
+docker compose restart frontend
+```
+
+### 4. 文件上传失败
+
+检查腾讯云 COS 配置：
+```bash
+# 查看环境变量
+docker compose exec backend env | grep COS
+
+# 测试 COS 连接（需要在后端容器中）
+docker compose exec backend node -e "console.log(process.env.COS_SECRET_ID)"
+```
+
+## 维护命令
+
+### 日常维护
+
+```bash
+# 查看所有容器状态
+docker compose ps
+
+# 查看实时日志
+docker compose logs -f
+
+# 查看特定服务日志
+docker compose logs -f backend
+docker compose logs -f frontend
+
+# 重启所有服务
+docker compose restart
+
+# 重启特定服务
+docker compose restart backend
+docker compose restart frontend
+
+# 停止所有服务
+docker compose stop
+
+# 启动所有服务
+docker compose start
+```
+
+### 更新应用
+
+```bash
+# 拉取最新代码
+cd /opt/mynotes
+git pull origin main
+
+# 重新构建镜像
+docker compose build
+
+# 重启服务
+docker compose up -d
+
+# 查看更新后的状态
+docker compose ps
+```
+
+### 数据备份
+
+```bash
+# 备份 MySQL 数据库
+docker compose exec mysql mysqldump -u MyNotes -pZdk@2026 MyNotes > backup_$(date +%Y%m%d_%H%M%S).sql
+
+# 或使用主机 MySQL
+mysqldump -h 10.0.0.8 -u MyNotes -pZdk@2026 MyNotes > backup_$(date +%Y%m%d_%H%M%S).sql
+
+# 备份上传文件
+tar -czf uploads_backup_$(date +%Y%m%d_%H%M%S).tar.gz backend/uploads/
+
+# 恢复数据库
+mysql -h 10.0.0.8 -u MyNotes -pZdk@2026 MyNotes < backup_20260116_120000.sql
+```
+
+### 清理资源
+
+```bash
+# 清理未使用的镜像
+docker image prune -a
+
+# 清理未使用的容器
+docker container prune
+
+# 清理未使用的卷
+docker volume prune
+
+# 查看磁盘使用情况
+docker system df
+```
+
+## SSL 证书配置（可选）
+
+### 使用 Let's Encrypt 免费证书
+
+```bash
+# 安装 Certbot
+sudo apt install -y certbot python3-certbot-nginx
+
+# 获取证书（需要域名）
+sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
+
+# 自动续期
+sudo certbot renew --dry-run
+```
+
+### 配置 HTTPS
+
+修改 `docker-compose.yml` 添加 443 端口：
+```yaml
+frontend:
+  ports:
+    - "80:80"
+    - "443:443"
+  volumes:
+    - /etc/letsencrypt:/etc/letsencrypt:ro
+```
+
+## 性能优化建议
+
+### 1. 启用 Redis 缓存（可选）
+
+在 `docker-compose.yml` 中添加 Redis 服务：
+```yaml
+redis:
+  image: redis:alpine
+  container_name: mynotes-redis
+  restart: unless-stopped
+  ports:
+    - "6379:6379"
+  networks:
+    - mynotes-network
+```
+
+### 2. 配置 Nginx 缓存
+
+编辑 `frontend/nginx.conf` 添加缓存配置：
+```nginx
+proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=api_cache:10m max_size=100m inactive=60m;
+```
+
+### 3. 数据库优化
+
+```bash
+# 编辑 MySQL 配置
+sudo nano /etc/mysql/mysql.conf.d/mysqld.cnf
+
+# 添加以下配置
+[mysqld]
+max_connections = 200
+innodb_buffer_pool_size = 1G
+innodb_log_file_size = 256M
+query_cache_size = 64M
+```
+
+## 安全建议
+
+### 1. 修改默认密码
+
+```bash
+# 修改数据库密码
+ALTER USER 'MyNotes'@'localhost' IDENTIFIED BY 'new_strong_password';
+
+# 更新 .env 文件中的密码
+nano .env
+```
+
+### 2. 配置防火墙规则
+
+```bash
+# 只允许必要的端口
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp   # SSH
+sudo ufw allow 80/tcp   # HTTP
+sudo ufw allow 443/tcp  # HTTPS
+sudo ufw enable
+```
+
+### 3. 定期更新系统和依赖
+
+```bash
+# 更新系统包
+sudo apt update && sudo apt upgrade -y
+
+# 更新 Docker 镜像
+docker compose pull
+docker compose up -d
+```
+
+### 4. 限制容器资源
+
+在 `docker-compose.yml` 中添加资源限制：
+```yaml
+backend:
+  deploy:
+    resources:
+      limits:
+        cpus: '1.0'
+        memory: 1G
+      reservations:
+        cpus: '0.5'
+        memory: 512M
+```
+
+## 监控和日志
+
+### 查看日志
+
+```bash
+# 实时查看所有日志
+docker compose logs -f
+
+# 查看最近100行日志
+docker compose logs --tail=100
+
+# 查看特定时间段的日志
+docker compose logs --since 2026-01-16T10:00:00
+
+# 导出日志到文件
+docker compose logs > logs_$(date +%Y%m%d_%H%M%S).log
+```
+
+### 监控容器资源
+
+```bash
+# 查看容器资源使用情况
+docker stats
+
+# 查看特定容器的资源使用
+docker stats mynotes-backend mynotes-frontend
+```
+
+## 故障排查
+
+### 容器健康检查
+
+```bash
+# 查看容器健康状态
+docker inspect --format='{{.State.Health.Status}}' mynotes-backend
+
+# 查看健康检查日志
+docker inspect --format='{{json .State.Health}}' mynotes-backend | jq
+```
+
+### 进入容器调试
+
+```bash
+# 进入后端容器
+docker compose exec backend sh
+
+# 进入前端容器
+docker compose exec frontend sh
+
+# 以 root 用户进入
+docker compose exec -u root backend sh
+```
+
+## 总结
+
+完成以上步骤后，您的 MyNotes 应用应该已经成功部署到腾讯云服务器。
+
+**关键检查点**：
+- ✅ Docker 和 Docker Compose 已安装
+- ✅ MySQL 数据库已配置
+- ✅ 环境变量已正确设置
+- ✅ 所有容器正常运行
+- ✅ 前端可以通过外网IP访问
+- ✅ 后端API正常响应
+- ✅ 文件上传到COS正常工作
+
+**访问地址**：
+- 前端：http://175.24.163.40
+- 后端API：http://175.24.163.40:3000/api
+
+**技术支持**：
+如遇到问题，请查看日志文件或联系技术支持。
+
+---
+
+**文档版本**: 1.0
+**最后更新**: 2026-01-16
+
