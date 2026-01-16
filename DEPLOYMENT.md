@@ -652,7 +652,133 @@ docker compose build
 
 ---
 
-### 错误 5: MySQL 连接失败（容器环境）
+### 错误 5: package-lock.json 缺失或被忽略
+
+**错误信息**：
+```
+npm error code EUSAGE
+npm error
+npm error The `npm ci` command can only install with an existing package-lock.json or
+npm error npm-shrinkwrap.json with lockfileVersion >= 1.
+```
+
+**原因分析**：
+- `package-lock.json` 文件被 `.gitignore` 忽略，未提交到 Git
+- 服务器上拉取代码后缺少该文件
+- `npm ci` 命令必须要有 `package-lock.json` 才能工作
+
+**解决方案**：
+```bash
+# 在本地检查 .gitignore
+cat backend/.gitignore
+
+# 如果发现 package-lock.json 被忽略，移除该规则
+# 编辑 backend/.gitignore，删除 package-lock.json 这一行
+
+# 添加 package-lock.json 到 Git
+git add backend/.gitignore backend/package-lock.json
+git commit -m "Add backend package-lock.json for Docker builds"
+git push
+
+# 在服务器上
+git pull
+docker compose build
+```
+
+**最佳实践**：
+- ✅ **应该提交** `package-lock.json` 到版本控制
+- ✅ 确保所有环境使用相同的依赖版本
+- ✅ Docker 构建需要 `package-lock.json`
+- ❌ **不要忽略** `package-lock.json`（这是过时的做法）
+
+---
+
+### 错误 6: package-lock.json 与 package.json 不同步
+
+**错误信息**：
+```
+npm error `npm ci` can only install packages when your package.json and package-lock.json
+npm error or npm-shrinkwrap.json are in sync.
+npm error Missing: @floating-ui/dom@1.7.4 from lock file
+```
+
+**原因分析**：
+- `package.json` 已更新但 `package-lock.json` 未同步更新
+- 依赖的子依赖版本发生变化
+- 导致 `npm ci` 无法正确安装依赖
+
+**解决方案**：
+```bash
+# 在本地项目目录（如 frontend/）
+cd frontend
+
+# 删除旧的依赖
+rm -rf node_modules package-lock.json
+
+# 重新安装生成新的 package-lock.json
+npm install
+
+# 回到项目根目录
+cd ..
+
+# 提交更新后的 package-lock.json
+git add frontend/package-lock.json
+git commit -m "Regenerate package-lock.json to sync with package.json"
+git push
+
+# 在服务器上
+git pull
+docker compose build
+```
+
+---
+
+### 错误 7: Node 版本不兼容
+
+**错误信息**：
+```
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@vitejs/plugin-react@5.1.2',
+npm warn EBADENGINE   required: { node: '^20.19.0 || >=22.12.0' },
+npm warn EBADENGINE   current: { node: 'v18.20.8', npm: '10.8.2' }
+npm warn EBADENGINE }
+```
+
+**原因分析**：
+- Dockerfile 使用的 Node 版本过低（如 Node 18）
+- 某些依赖包要求更高版本的 Node（如 Node 20+）
+- 导致构建失败或运行时错误
+
+**解决方案**：
+```bash
+# 在本地修改 Dockerfile
+# 将 frontend/Dockerfile 中的：
+FROM node:18-alpine AS builder
+
+# 改为：
+FROM node:20-alpine AS builder
+
+# 同时建议更新 backend/Dockerfile（如果需要）
+FROM node:20-alpine
+
+# 提交并推送
+git add frontend/Dockerfile backend/Dockerfile
+git commit -m "Upgrade to Node 20 for compatibility"
+git push
+
+# 在服务器上
+git pull
+docker compose build --no-cache  # 使用 --no-cache 确保使用新的基础镜像
+```
+
+**版本选择建议**：
+- ✅ 使用 **Node 20 LTS**（长期支持版本）
+- ✅ 使用 Alpine 变体（`node:20-alpine`）以减小镜像体积
+- ⚠️ 避免使用 `node:latest`（版本不固定，可能导致不一致）
+
+---
+
+### 错误 8: MySQL 连接失败（容器环境）
 
 **错误信息**：
 ```
@@ -687,7 +813,7 @@ backend:
 
 ---
 
-### 错误 6: 端口已被占用
+### 错误 9: 端口已被占用
 
 **错误信息**：
 ```
@@ -711,7 +837,7 @@ ports:
 
 ---
 
-### 错误 7: 权限不足错误
+### 错误 10: 权限不足错误
 
 **错误信息**：
 ```
