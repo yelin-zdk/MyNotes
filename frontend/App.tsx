@@ -1,7 +1,6 @@
 
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, Note, SiteInfo, CollectionItem, CategoryLevel1, User, VisibilityLevel, SystemConfig, Message } from './types';
-import { MOCK_NOTES, MOCK_COLLECTIONS, MOCK_USERS, MOCK_MESSAGES } from './mockData';
 import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI } from './services/api';
 import { guestProfile } from './guestConfig';
 import Sidebar from './components/Sidebar';
@@ -24,6 +23,61 @@ import AdminProfileManagerView from './views/AdminProfileManagerView';
 import AdminUserManagementView from './views/AdminUserManagementView';
 import AdminMessagesView from './views/AdminMessagesView';
 
+// Constants
+const ROLE_WEIGHT: Record<string, number> = {
+  'Public': 0,
+  'Guest': 1,
+  'User': 2,
+  'Admin': 3,
+  'SuperAdmin': 4
+};
+
+const VISIBILITY_LEVELS: VisibilityLevel[] = ['Public', 'Guest', 'User', 'Admin', 'SuperAdmin'];
+
+const ADMIN_VIEWS = [
+  View.ADMIN_DASHBOARD,
+  View.ADMIN_EDITOR,
+  View.ADMIN_COLLECTIONS,
+  View.ADMIN_COLLECTION_EDITOR,
+  View.ADMIN_DRAFTS
+];
+
+const SUPER_ADMIN_VIEWS = [
+  View.ADMIN_CATEGORIES,
+  View.ADMIN_INFO_EDITOR,
+  View.ADMIN_PROFILE_MANAGER,
+  View.ADMIN_USERS,
+  View.ADMIN_MESSAGES
+];
+
+// Helper functions
+function mapUserStatus(status: string): string {
+  switch (status) {
+    case 'active':
+      return 'Active';
+    case 'inactive':
+      return 'Inactive';
+    default:
+      return 'Banned';
+  }
+}
+
+function formatNoteFromAPI(note: any): Note {
+  return {
+    id: note.id.toString(),
+    title: note.title,
+    excerpt: note.excerpt || '',
+    content: note.content,
+    date: new Date(note.createdAt).toISOString().split('T')[0],
+    readTime: '5 min read',
+    status: note.status,
+    category: note.category?.name || '',
+    visibility: note.visibility || 'Public',
+    coverImage: note.coverImage,
+    attachments: note.attachments || []
+  };
+}
+
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
   const [previousView, setPreviousView] = useState<View>(View.HOME);
@@ -38,7 +92,6 @@ const App: React.FC = () => {
   const [noteCategories, setNoteCategories] = useState<CategoryLevel1[]>([]);
   const [collectionCategories, setCollectionCategories] = useState<CategoryLevel1[]>([]);
 
-  const [isLoading, setIsLoading] = useState(true);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -59,19 +112,7 @@ const App: React.FC = () => {
     try {
       const notesResponse = await notesAPI.getAllNotes({ limit: 99999 });
       if (notesResponse.notes) {
-        const formattedNotes = notesResponse.notes.map((note: any) => ({
-          id: note.id.toString(),
-          title: note.title,
-          excerpt: note.excerpt || '',
-          content: note.content,
-          date: new Date(note.createdAt).toISOString().split('T')[0],
-          readTime: '5 min read',
-          status: note.status,
-          category: note.category?.name || '',
-          visibility: note.visibility || 'Public',
-          coverImage: note.coverImage,
-          attachments: note.attachments || []
-        }));
+        const formattedNotes = notesResponse.notes.map(formatNoteFromAPI);
         setNotes(formattedNotes);
       }
     } catch (error) {
@@ -87,19 +128,7 @@ const App: React.FC = () => {
 
       const response = await notesAPI.getNoteById(parseInt(noteId));
       if (response.note) {
-        const formattedNote: Note = {
-          id: response.note.id.toString(),
-          title: response.note.title,
-          excerpt: response.note.excerpt || '',
-          content: response.note.content,
-          date: new Date(response.note.createdAt).toISOString().split('T')[0],
-          readTime: '5 min read',
-          status: response.note.status,
-          category: response.note.category?.name || '',
-          visibility: response.note.visibility || 'Public',
-          coverImage: response.note.coverImage,
-          attachments: response.note.attachments || []
-        };
+        const formattedNote = formatNoteFromAPI(response.note);
         setDetailNote(formattedNote);
       }
     } catch (error: any) {
@@ -237,7 +266,7 @@ const App: React.FC = () => {
               role: user.role,
               avatar: user.avatar,
               nickname: user.username,
-              status: user.status === 'active' ? 'Active' : user.status === 'inactive' ? 'Inactive' : 'Banned',
+              status: mapUserStatus(user.status),
               createdAt: new Date(user.createdAt).toISOString().split('T')[0],
               password: ''
             }));
@@ -252,23 +281,21 @@ const App: React.FC = () => {
     loadUsers();
   }, [loggedInUser]);
 
-  const roleWeight: Record<string, number> = { 'Public': 0, 'Guest': 1, 'User': 2, 'Admin': 3, 'SuperAdmin': 4 };
-
   const getEffectiveVisibility = useCallback((itemCategory: string, itemVisibility: VisibilityLevel, categories: CategoryLevel1[]): VisibilityLevel => {
-    let maxWeight = roleWeight[itemVisibility];
+    let maxWeight = ROLE_WEIGHT[itemVisibility];
     for (const l1 of categories) {
       if (l1.name === itemCategory) {
-        maxWeight = Math.max(maxWeight, roleWeight[l1.visibility]);
+        maxWeight = Math.max(maxWeight, ROLE_WEIGHT[l1.visibility]);
         break;
       }
       for (const l2 of l1.children) {
         if (l2.name === itemCategory) {
-          maxWeight = Math.max(maxWeight, roleWeight[l1.visibility], roleWeight[l2.visibility]);
+          maxWeight = Math.max(maxWeight, ROLE_WEIGHT[l1.visibility], ROLE_WEIGHT[l2.visibility]);
           break;
         }
         for (const l3 of l2.children) {
           if (l3.name === itemCategory) {
-            maxWeight = Math.max(maxWeight, roleWeight[l1.visibility], roleWeight[l2.visibility], roleWeight[l3.visibility]);
+            maxWeight = Math.max(maxWeight, ROLE_WEIGHT[l1.visibility], ROLE_WEIGHT[l2.visibility], ROLE_WEIGHT[l3.visibility]);
             break;
           }
         }
@@ -280,7 +307,7 @@ const App: React.FC = () => {
 
   const canSee = useCallback((visibility: VisibilityLevel) => {
     const userRole = loggedInUser?.role || 'Guest';
-    return roleWeight[userRole] >= roleWeight[visibility];
+    return ROLE_WEIGHT[userRole] >= ROLE_WEIGHT[visibility];
   }, [loggedInUser]);
 
   // Public Profile & Site Info
@@ -372,16 +399,13 @@ const App: React.FC = () => {
 
   // Navigation Logic with Protection
   const navigateTo = useCallback((view: View, id?: string) => {
-    const adminViews = [View.ADMIN_DASHBOARD, View.ADMIN_EDITOR, View.ADMIN_COLLECTIONS, View.ADMIN_COLLECTION_EDITOR, View.ADMIN_DRAFTS];
-    const superAdminViews = [View.ADMIN_CATEGORIES, View.ADMIN_INFO_EDITOR, View.ADMIN_PROFILE_MANAGER, View.ADMIN_USERS, View.ADMIN_MESSAGES];
-
     const userRole = loggedInUser?.role || 'Guest';
 
-    if (adminViews.includes(view) && roleWeight[userRole] < roleWeight['Admin']) {
+    if (ADMIN_VIEWS.includes(view) && ROLE_WEIGHT[userRole] < ROLE_WEIGHT['Admin']) {
       setIsLoginModalOpen(true);
       return;
     }
-    if (superAdminViews.includes(view) && roleWeight[userRole] < roleWeight['SuperAdmin']) {
+    if (SUPER_ADMIN_VIEWS.includes(view) && ROLE_WEIGHT[userRole] < ROLE_WEIGHT['SuperAdmin']) {
       setIsLoginModalOpen(true);
       return;
     }

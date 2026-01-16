@@ -4,8 +4,7 @@ const Joi = require('joi');
 const { roleHierarchy } = require('../middleware/permission');
 
 // Validation schemas
-const createCollectionSchema = Joi.object({
-  name: Joi.string().min(1).max(100).required(),
+const baseCollectionFields = {
   description: Joi.string().max(5000).allow(''),
   isPublic: Joi.boolean(),
   icon: Joi.string().max(100).allow(''),
@@ -15,20 +14,24 @@ const createCollectionSchema = Joi.object({
   categoryId: Joi.number().integer(),
   status: Joi.string().valid('draft', 'published', 'archived'),
   visibility: Joi.string().valid('Public', 'User', 'Admin', 'SuperAdmin')
+};
+
+const createCollectionSchema = Joi.object({
+  name: Joi.string().min(1).max(100).required(),
+  ...baseCollectionFields
 });
 
 const updateCollectionSchema = Joi.object({
   name: Joi.string().min(1).max(100),
-  description: Joi.string().max(5000).allow(''),
-  isPublic: Joi.boolean(),
-  icon: Joi.string().max(100).allow(''),
-  color: Joi.string().max(20).allow(''),
-  type: Joi.string().valid('link', 'video', 'document', 'tool', 'pdf', 'word', 'excel', 'ppt', 'archive', 'image', 'audio'),
-  url: Joi.string().max(500).allow(''),
-  categoryId: Joi.number().integer(),
-  status: Joi.string().valid('draft', 'published', 'archived'),
-  visibility: Joi.string().valid('Public', 'User', 'Admin', 'SuperAdmin')
+  ...baseCollectionFields
 });
+
+// Helper function to check if user can modify collection
+function canModifyCollection(collection, user) {
+  if (!user) return false;
+  if (user.role === 'Admin' || user.role === 'SuperAdmin') return true;
+  return collection.userId === user.id;
+}
 
 class CollectionController {
   // Get all collections
@@ -102,10 +105,10 @@ class CollectionController {
       res.json({
         collections: filteredCollections,
         pagination: {
-          total: filteredCollections.length,
+          total: count,
           page: parseInt(page),
           limit: parseInt(limit),
-          totalPages: Math.ceil(filteredCollections.length / limit)
+          totalPages: Math.ceil(count / limit)
         }
       });
     } catch (error) {
@@ -200,7 +203,7 @@ class CollectionController {
       }
 
       // Check permission
-      if (collection.userId !== req.user.id && req.user.role !== 'Admin' && req.user.role !== 'SuperAdmin') {
+      if (!canModifyCollection(collection, req.user)) {
         return res.status(403).json({ error: 'You do not have permission to update this collection' });
       }
 
@@ -223,7 +226,7 @@ class CollectionController {
       }
 
       // Check permission
-      if (collection.userId !== req.user.id && req.user.role !== 'Admin' && req.user.role !== 'SuperAdmin') {
+      if (!canModifyCollection(collection, req.user)) {
         return res.status(403).json({ error: 'You do not have permission to delete this collection' });
       }
 
@@ -247,7 +250,7 @@ class CollectionController {
       }
 
       // Check permission
-      if (collection.userId !== req.user.id) {
+      if (!canModifyCollection(collection, req.user)) {
         return res.status(403).json({ error: 'You do not have permission to modify this collection' });
       }
 
@@ -287,7 +290,7 @@ class CollectionController {
       }
 
       // Check permission
-      if (collection.userId !== req.user.id) {
+      if (!canModifyCollection(collection, req.user)) {
         return res.status(403).json({ error: 'You do not have permission to modify this collection' });
       }
 
