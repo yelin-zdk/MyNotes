@@ -60,7 +60,7 @@ ls -la
 ```
 drwxr-xr-x  backend/
 drwxr-xr-x  frontend/
--rw-r--r--  docker-compose.yml
+-rw-r--r--  docker compose.yml
 -rwxr-xr-x  deploy-cloud.sh
 -rwxr-xr-x  start.sh
 -rwxr-xr-x  check-services.sh
@@ -118,7 +118,7 @@ Updating aa2f17e..59030f3
 Fast-forward
  backend/Dockerfile                |   4 +-
  backend/src/app.js                |  33 ++++++
- docker-compose.yml                |   7 +-
+ docker compose.yml                |   7 +-
  DOCKER_MYSQL_CONNECTION.md        | 500 ++++++++++++++++++
  MYSQL_SETUP.md                    | 300 +++++++++++
  ...
@@ -304,13 +304,13 @@ sudo systemctl start docker
 
 ```bash
 docker --version
-docker-compose --version
+docker compose --version
 ```
 
 **预期输出：**
 ```
 Docker version 24.0.x, build ...
-docker-compose version 1.29.x, build ...
+docker compose version 1.29.x, build ...
 ```
 
 或
@@ -324,7 +324,7 @@ Docker Compose version v2.x.x
 ### 步骤 8：查看当前运行的容器
 
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 **如果有旧容器运行，预期输出：**
@@ -351,7 +351,7 @@ mynotes-frontend     mynotes-frontend        Exit 0
 ### 步骤 9：停止并删除旧容器
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 **预期输出：**
@@ -380,7 +380,7 @@ docker ps -a | grep mynotes
 #### 10.1 重新构建镜像并启动容器
 
 ```bash
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 **预期输出（这会需要几分钟）：**
@@ -431,7 +431,7 @@ sleep 15
 #### 11.2 查看容器状态
 
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 **预期输出（健康状态）：**
@@ -450,7 +450,7 @@ mynotes-frontend     mynotes-frontend        Up 20 seconds (healthy)  0.0.0.0:30
 **如果状态是 starting，再等待 10 秒：**
 ```bash
 sleep 10
-docker-compose ps
+docker compose ps
 ```
 
 ---
@@ -458,7 +458,7 @@ docker-compose ps
 ### 步骤 12：查看后端日志
 
 ```bash
-docker-compose logs backend | tail -30
+docker compose logs backend | tail -30
 ```
 
 **预期看到的成功日志：**
@@ -481,7 +481,7 @@ mynotes-backend  | API available at: http://localhost:3001/api
 ### 步骤 13：查看前端日志
 
 ```bash
-docker-compose logs frontend | tail -20
+docker compose logs frontend | tail -20
 ```
 
 **预期看到的成功日志：**
@@ -578,7 +578,7 @@ echo "服务状态摘要"
 echo "=========================================="
 echo ""
 echo "容器状态："
-docker-compose ps
+docker compose ps
 echo ""
 echo "端口监听："
 sudo netstat -tlnp | grep -E "3000|3001"
@@ -639,8 +639,8 @@ echo ""
 
 ```bash
 # 查看详细日志
-docker-compose logs backend
-docker-compose logs frontend
+docker compose logs backend
+docker compose logs frontend
 
 # 检查容器状态
 docker ps -a | grep mynotes
@@ -670,8 +670,8 @@ cat .env
 docker exec mynotes-backend env | grep -E "DB_|JWT_|COS_"
 
 # 重新启动服务使环境变量生效
-docker-compose down
-docker-compose up -d
+docker compose down
+docker compose up -d
 ```
 
 ---
@@ -699,7 +699,7 @@ sudo vi /etc/mysql/mysql.conf.d/mysqld.cnf
 sudo systemctl restart mysql
 
 # 7. 重启容器
-docker-compose restart backend
+docker compose restart backend
 ```
 
 ---
@@ -719,7 +719,7 @@ docker ps -a | grep mynotes
 docker rm -f mynotes-backend mynotes-frontend
 
 # 重新启动
-docker-compose up -d
+docker compose up -d
 ```
 
 ---
@@ -750,13 +750,13 @@ ping github.com
 
 ```bash
 # 查看所有服务的实时日志
-docker-compose logs -f
+docker compose logs -f
 
 # 只看后端
-docker-compose logs -f backend
+docker compose logs -f backend
 
 # 只看前端
-docker-compose logs -f frontend
+docker compose logs -f frontend
 
 # 按 Ctrl+C 退出日志查看
 ```
@@ -765,13 +765,13 @@ docker-compose logs -f frontend
 
 ```bash
 # 重启所有服务
-docker-compose restart
+docker compose restart
 
 # 只重启后端
-docker-compose restart backend
+docker compose restart backend
 
 # 只重启前端
-docker-compose restart frontend
+docker compose restart frontend
 ```
 
 ### 查看资源使用
@@ -815,17 +815,17 @@ cd /home/dk/projects/MyNotes
 git pull origin main
 
 # 停止旧服务
-docker-compose down
+docker compose down
 
 # 重新构建并启动
-docker-compose up -d --build
+docker compose up -d --build
 
 # 等待启动
 sleep 15
 
 # 查看状态
-docker-compose ps
-docker-compose logs backend | tail -20
+docker compose ps
+docker compose logs backend | tail -20
 
 # 测试
 curl http://localhost:3001/api/health

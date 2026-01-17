@@ -140,19 +140,19 @@ echo ""
 
 echo -e "${BLUE}步骤 6/8: 停止旧容器${NC}"
 echo "停止并删除旧容器..."
-docker-compose down
+docker compose down
 echo -e "${GREEN}✓ 旧容器已停止${NC}"
 echo ""
 
 echo -e "${BLUE}步骤 7/8: 重新构建并启动服务${NC}"
 echo "重新构建镜像并启动服务（这可能需要几分钟）..."
-docker-compose up -d --build
+docker compose up -d --build
 
 if [ $? -eq 0 ]; then
     echo -e "${GREEN}✓ 服务启动命令执行成功${NC}"
 else
     echo -e "${RED}✗ 服务启动失败${NC}"
-    echo "查看错误日志: docker-compose logs"
+    echo "查看错误日志: docker compose logs"
     exit 1
 fi
 echo ""
@@ -168,7 +168,7 @@ echo ""
 
 # 检查容器状态
 echo "容器状态："
-docker-compose ps
+docker compose ps
 echo ""
 
 # 检查后端日志
@@ -199,9 +199,9 @@ if [ "$BACKEND_HEALTHY" -eq 1 ] && [ "$FRONTEND_HEALTHY" -eq 1 ] && [ "$HEALTH_S
     echo "  健康检查: http://mynotes.dekun.vip:3001/api/health"
     echo ""
     echo "查看日志："
-    echo "  实时日志: docker-compose logs -f"
-    echo "  后端日志: docker-compose logs -f backend"
-    echo "  前端日志: docker-compose logs -f frontend"
+    echo "  实时日志: docker compose logs -f"
+    echo "  后端日志: docker compose logs -f backend"
+    echo "  前端日志: docker compose logs -f frontend"
 else
     echo -e "${YELLOW}⚠ 服务正在启动中...${NC}"
     echo ""
@@ -220,7 +220,7 @@ else
 
     echo ""
     echo "如果持续未就绪，请："
-    echo "  1. 查看日志: docker-compose logs -f"
+    echo "  1. 查看日志: docker compose logs -f"
     echo "  2. 运行诊断: ./check-services.sh"
     echo "  3. 检查数据库连接"
 fi
@@ -228,9 +228,9 @@ fi
 echo "======================================"
 echo ""
 echo "常用命令："
-echo "  查看状态: docker-compose ps"
-echo "  查看日志: docker-compose logs -f"
-echo "  重启服务: docker-compose restart"
-echo "  停止服务: docker-compose down"
+echo "  查看状态: docker compose ps"
+echo "  查看日志: docker compose logs -f"
+echo "  重启服务: docker compose restart"
+echo "  停止服务: docker compose down"
 echo "  运行诊断: ./check-services.sh"
 echo ""

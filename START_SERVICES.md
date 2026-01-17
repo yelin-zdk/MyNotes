@@ -7,13 +7,13 @@
 cd /home/dk/projects/MyNotes
 
 # 2. 启动所有服务
-docker-compose up -d
+docker compose up -d
 
 # 3. 查看服务状态
-docker-compose ps
+docker compose ps
 
 # 4. 查看日志（确认启动成功）
-docker-compose logs -f
+docker compose logs -f
 ```
 
 ## 完整启动流程
@@ -78,13 +78,13 @@ chmod 600 .env
 
 ```bash
 # 启动所有服务（后台运行）
-docker-compose up -d
+docker compose up -d
 
 # 等待几秒让服务启动
 sleep 5
 
 # 查看服务状态
-docker-compose ps
+docker compose ps
 ```
 
 预期输出：
@@ -98,7 +98,7 @@ mynotes-frontend     mynotes-frontend        Up XX seconds (healthy)  0.0.0.0:30
 
 ```bash
 # 1. 查看后端日志
-docker-compose logs backend | tail -20
+docker compose logs backend | tail -20
 
 # 应该看到：
 # - Environment variables validated successfully
@@ -106,7 +106,7 @@ docker-compose logs backend | tail -20
 # - Server is running on port 3001
 
 # 2. 查看前端日志
-docker-compose logs frontend | tail -20
+docker compose logs frontend | tail -20
 
 # 3. 测试健康检查
 curl http://localhost:3001/api/health
@@ -144,8 +144,8 @@ CRITICAL: Missing required environment variables:
 ```bash
 # 创建 .env 文件（见上面第三步）
 # 然后重启服务
-docker-compose down
-docker-compose up -d
+docker compose down
+docker compose up -d
 ```
 
 ### 问题 3: 端口被占用
@@ -162,20 +162,20 @@ sudo netstat -tlnp | grep 3001
 sudo netstat -tlnp | grep 3000
 
 # 停止旧容器
-docker-compose down
+docker compose down
 
 # 或者杀掉占用端口的进程
 sudo kill -9 <PID>
 
 # 重新启动
-docker-compose up -d
+docker compose up -d
 ```
 
 ### 问题 4: 容器状态为 unhealthy
 
 ```bash
 # 查看详细日志
-docker-compose logs backend --tail=50
+docker compose logs backend --tail=50
 
 # 常见原因：
 # 1. 数据库连接失败 - 检查 MySQL 是否运行
@@ -231,8 +231,8 @@ After=docker.service mysql.service
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=/path/to/MyNotes
-ExecStart=/usr/bin/docker-compose up -d
-ExecStop=/usr/bin/docker-compose down
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose down
 TimeoutStartSec=0
 
 [Install]
@@ -255,9 +255,9 @@ sudo systemctl start mynotes.service
 sudo systemctl status mynotes.service
 ```
 
-### 方式二：使用 docker-compose restart policy
+### 方式二：使用 docker compose restart policy
 
-docker-compose.yml 中已经配置了 `restart: unless-stopped`，所以 Docker 服务启动时会自动启动容器。
+docker compose.yml 中已经配置了 `restart: unless-stopped`，所以 Docker 服务启动时会自动启动容器。
 
 只需确保 Docker 开机自启：
 
@@ -299,7 +299,7 @@ cd /home/dk/projects/MyNotes || exit 1
 
 # 启动服务
 echo "4. 启动 Docker 服务..."
-docker-compose up -d
+docker compose up -d
 
 # 等待启动
 echo "5. 等待服务启动..."
@@ -307,12 +307,12 @@ sleep 5
 
 # 显示状态
 echo "6. 服务状态："
-docker-compose ps
+docker compose ps
 
 # 显示日志
 echo ""
 echo "7. 最近日志："
-docker-compose logs --tail=10
+docker compose logs --tail=10
 
 echo ""
 echo "=== 启动完成 ==="
@@ -320,7 +320,7 @@ echo "访问地址："
 echo "  前端: http://mynotes.dekun.vip:3000"
 echo "  后端: http://mynotes.dekun.vip:3001/api"
 echo ""
-echo "查看实时日志: docker-compose logs -f"
+echo "查看实时日志: docker compose logs -f"
 EOF
 
 # 添加执行权限
@@ -345,56 +345,56 @@ start-mynotes
 
 ```bash
 # 查看所有容器状态
-docker-compose ps
+docker compose ps
 
 # 查看资源使用情况
 docker stats mynotes-backend mynotes-frontend
 
 # 查看实时日志
-docker-compose logs -f
+docker compose logs -f
 
 # 只查看后端日志
-docker-compose logs -f backend
+docker compose logs -f backend
 
 # 只查看前端日志
-docker-compose logs -f frontend
+docker compose logs -f frontend
 ```
 
 ### 重启单个服务
 
 ```bash
 # 重启后端
-docker-compose restart backend
+docker compose restart backend
 
 # 重启前端
-docker-compose restart frontend
+docker compose restart frontend
 
 # 重新构建并重启
-docker-compose up -d --build backend
+docker compose up -d --build backend
 ```
 
 ### 停止服务
 
 ```bash
 # 停止所有服务（但保留容器）
-docker-compose stop
+docker compose stop
 
 # 停止并删除容器
-docker-compose down
+docker compose down
 
 # 停止、删除容器并删除数据卷
-docker-compose down -v
+docker compose down -v
 ```
 
 ## 快速参考
 
 | 操作 | 命令 |
 |------|------|
-| 启动所有服务 | `docker-compose up -d` |
-| 停止所有服务 | `docker-compose down` |
-| 重启所有服务 | `docker-compose restart` |
-| 查看状态 | `docker-compose ps` |
-| 查看日志 | `docker-compose logs -f` |
-| 重新构建 | `docker-compose up -d --build` |
+| 启动所有服务 | `docker compose up -d` |
+| 停止所有服务 | `docker compose down` |
+| 重启所有服务 | `docker compose restart` |
+| 查看状态 | `docker compose ps` |
+| 查看日志 | `docker compose logs -f` |
+| 重新构建 | `docker compose up -d --build` |
 | 查看资源 | `docker stats` |
 | 进入容器 | `docker exec -it mynotes-backend sh` |

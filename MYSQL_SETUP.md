@@ -2,7 +2,7 @@
 
 ## 当前配置说明
 
-Docker 容器中的 backend 服务连接到宿主机上的 MySQL（10.0.0.8:3306），而不是容器内的 MySQL。这就是为什么 docker-compose.yml 中的 mysql 服务被注释掉了。
+Docker 容器中的 backend 服务连接到宿主机上的 MySQL（10.0.0.8:3306），而不是容器内的 MySQL。这就是为什么 docker compose.yml 中的 mysql 服务被注释掉了。
 
 ## 必须完成的配置步骤
 
@@ -163,7 +163,7 @@ telnet 10.0.0.8 3306
 
 如果使用 Docker Desktop（Mac/Windows），可以使用特殊域名：
 
-修改 docker-compose.yml：
+修改 docker compose.yml：
 
 ```yaml
 environment:
@@ -228,14 +228,14 @@ mysql -h 10.0.0.8 -u MyNotes -p MyNotes
 
 # 4. 启动 Docker 服务
 cd /path/to/MyNotes
-docker-compose down
-docker-compose up -d
+docker compose down
+docker compose up -d
 
 # 5. 检查容器日志
-docker-compose logs backend
+docker compose logs backend
 
 # 6. 检查健康状态
-docker-compose ps
+docker compose ps
 
 # 应该看到 backend 状态为 healthy
 ```

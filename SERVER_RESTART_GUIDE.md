@@ -110,23 +110,23 @@ chmod 600 .env
 
 ```bash
 # 启动所有容器
-docker-compose up -d
+docker compose up -d
 
 # 等待几秒
 sleep 5
 
 # 查看状态
-docker-compose ps
+docker compose ps
 ```
 
 ### 第五步：验证服务
 
 ```bash
 # 查看后端日志
-docker-compose logs backend | tail -20
+docker compose logs backend | tail -20
 
 # 查看前端日志
-docker-compose logs frontend | tail -20
+docker compose logs frontend | tail -20
 
 # 测试 API
 curl http://localhost:3001/api/health
@@ -143,7 +143,7 @@ docker ps
 
 ```bash
 # 查看详细日志
-docker-compose logs backend
+docker compose logs backend
 
 # 常见原因：
 # 1. 数据库连接失败
@@ -174,8 +174,8 @@ cat .env
 vi .env
 
 # 重启服务
-docker-compose down
-docker-compose up -d
+docker compose down
+docker compose up -d
 ```
 
 ### 问题 3: 数据库连接失败
@@ -218,13 +218,13 @@ sudo netstat -tlnp | grep 3001
 sudo netstat -tlnp | grep 3000
 
 # 停止旧容器
-docker-compose down
+docker compose down
 
 # 或杀掉占用进程
 sudo kill -9 <PID>
 
 # 重新启动
-docker-compose up -d
+docker compose up -d
 ```
 
 ---
@@ -250,8 +250,8 @@ After=docker.service mysql.service
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=/home/dk/projects/MyNotes
-ExecStart=/usr/bin/docker-compose up -d
-ExecStop=/usr/bin/docker-compose down
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose down
 TimeoutStartSec=0
 
 [Install]
@@ -276,7 +276,7 @@ sudo systemctl status mynotes.service
 
 ### 方式二：利用 Docker 的 restart 策略
 
-docker-compose.yml 中已配置 `restart: unless-stopped`，所以只需确保 Docker 开机自启：
+docker compose.yml 中已配置 `restart: unless-stopped`，所以只需确保 Docker 开机自启：
 
 ```bash
 # 设置 Docker 开机自启
@@ -296,48 +296,48 @@ sudo systemctl enable mysql
 
 ```bash
 # 查看所有容器
-docker-compose ps
+docker compose ps
 
 # 查看资源使用
 docker stats mynotes-backend mynotes-frontend
 
 # 查看实时日志
-docker-compose logs -f
+docker compose logs -f
 
 # 只看后端日志
-docker-compose logs -f backend
+docker compose logs -f backend
 
 # 只看前端日志
-docker-compose logs -f frontend
+docker compose logs -f frontend
 ```
 
 ### 重启服务
 
 ```bash
 # 重启所有服务
-docker-compose restart
+docker compose restart
 
 # 只重启后端
-docker-compose restart backend
+docker compose restart backend
 
 # 只重启前端
-docker-compose restart frontend
+docker compose restart frontend
 
 # 重新构建并启动
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 ### 停止服务
 
 ```bash
 # 停止（保留容器）
-docker-compose stop
+docker compose stop
 
 # 停止并删除容器
-docker-compose down
+docker compose down
 
 # 停止并删除所有数据（危险！）
-docker-compose down -v
+docker compose down -v
 ```
 
 ---
@@ -348,12 +348,12 @@ docker-compose down -v
 |------|------|
 | 快速启动 | `./start.sh` |
 | 诊断检查 | `./check-services.sh` |
-| 启动服务 | `docker-compose up -d` |
-| 停止服务 | `docker-compose down` |
-| 重启服务 | `docker-compose restart` |
-| 查看状态 | `docker-compose ps` |
-| 查看日志 | `docker-compose logs -f` |
-| 重新构建 | `docker-compose up -d --build` |
+| 启动服务 | `docker compose up -d` |
+| 停止服务 | `docker compose down` |
+| 重启服务 | `docker compose restart` |
+| 查看状态 | `docker compose ps` |
+| 查看日志 | `docker compose logs -f` |
+| 重新构建 | `docker compose up -d --build` |
 | 进入容器 | `docker exec -it mynotes-backend sh` |
 | 测试 API | `curl http://localhost:3001/api/health` |
 
@@ -376,8 +376,8 @@ docker-compose down -v
    ```bash
    ssh root@your-server-ip
    cd /home/dk/projects/MyNotes
-   docker-compose up -d
-   docker-compose ps
+   docker compose up -d
+   docker compose ps
    ```
 
 ---
@@ -386,5 +386,5 @@ docker-compose down -v
 
 如果遇到问题：
 1. 先运行诊断脚本：`./check-services.sh`
-2. 查看详细日志：`docker-compose logs -f`
+2. 查看详细日志：`docker compose logs -f`
 3. 检查具体服务：参考上面的"常见问题排查"部分

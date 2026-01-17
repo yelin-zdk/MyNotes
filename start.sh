@@ -107,13 +107,13 @@ echo ""
 
 # 4. 启动 Docker 服务
 echo "步骤 4/5: 启动 Docker 服务..."
-docker-compose up -d
+docker compose up -d
 
 if [ $? -eq 0 ]; then
     echo -e "${GREEN}✓ Docker 服务启动命令执行成功${NC}"
 else
     echo -e "${RED}✗ Docker 服务启动失败${NC}"
-    echo "查看错误信息: docker-compose logs"
+    echo "查看错误信息: docker compose logs"
     exit 1
 fi
 echo ""
@@ -126,7 +126,7 @@ sleep 10
 # 检查容器状态
 echo ""
 echo "容器状态："
-docker-compose ps
+docker compose ps
 
 echo ""
 echo "======================================"
@@ -145,9 +145,9 @@ if [ "$BACKEND_HEALTHY" -eq 1 ] && [ "$FRONTEND_HEALTHY" -eq 1 ]; then
 else
     echo -e "${YELLOW}⚠ 服务正在启动中...${NC}"
     echo ""
-    echo "查看后端日志: docker-compose logs backend"
-    echo "查看前端日志: docker-compose logs frontend"
-    echo "实时日志: docker-compose logs -f"
+    echo "查看后端日志: docker compose logs backend"
+    echo "查看前端日志: docker compose logs frontend"
+    echo "实时日志: docker compose logs -f"
     echo ""
     echo "如果持续未就绪，运行诊断脚本: ./check-services.sh"
 fi
@@ -155,9 +155,9 @@ fi
 echo "======================================"
 echo ""
 echo "常用命令："
-echo "  查看状态: docker-compose ps"
-echo "  查看日志: docker-compose logs -f"
-echo "  重启服务: docker-compose restart"
-echo "  停止服务: docker-compose down"
+echo "  查看状态: docker compose ps"
+echo "  查看日志: docker compose logs -f"
+echo "  重启服务: docker compose restart"
+echo "  停止服务: docker compose down"
 echo "  运行诊断: ./check-services.sh"
 echo ""

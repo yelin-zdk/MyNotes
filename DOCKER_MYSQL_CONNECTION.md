@@ -2,7 +2,7 @@
 
 ## 当前配置方案
 
-你的 docker-compose.yml 现在使用 **host.docker.internal** 方式连接宿主机 MySQL。
+你的 docker compose.yml 现在使用 **host.docker.internal** 方式连接宿主机 MySQL。
 
 ### 配置详情
 
@@ -38,7 +38,7 @@ backend:
 
 ## MySQL 服务被注释的原因
 
-docker-compose.yml 中的 MySQL 服务被注释掉是因为：
+docker compose.yml 中的 MySQL 服务被注释掉是因为：
 
 ```yaml
 # MySQL service (optional - if not using external MySQL)
@@ -142,7 +142,7 @@ mysql -h 127.0.0.1 -u MyNotes -p MyNotes
 
 ```bash
 # 启动容器
-docker-compose up -d
+docker compose up -d
 
 # 进入后端容器
 docker exec -it mynotes-backend sh
@@ -163,7 +163,7 @@ exit
 
 ```bash
 # 查看后端日志
-docker-compose logs backend | grep -i database
+docker compose logs backend | grep -i database
 
 # 应该看到：
 # Database connection established successfully
@@ -234,7 +234,7 @@ getaddrinfo ENOTFOUND host.docker.internal
 
 **解决方法：**
 
-检查 docker-compose.yml 是否包含 extra_hosts：
+检查 docker compose.yml 是否包含 extra_hosts：
 
 ```yaml
 backend:
@@ -245,8 +245,8 @@ backend:
 如果已经配置但还是无法解析，重新构建容器：
 
 ```bash
-docker-compose down
-docker-compose up -d --build
+docker compose down
+docker compose up -d --build
 ```
 
 ### 问题 4: 环境变量未生效
@@ -261,8 +261,8 @@ cat .env
 DB_PASSWORD=your-password
 
 # 重启容器使环境变量生效
-docker-compose down
-docker-compose up -d
+docker compose down
+docker compose up -d
 
 # 验证容器内的环境变量
 docker exec mynotes-backend env | grep DB_
@@ -330,7 +330,7 @@ backend:
 
 ## 推荐配置总结
 
-### docker-compose.yml（当前配置）
+### docker compose.yml（当前配置）
 
 ```yaml
 services:
@@ -388,7 +388,7 @@ collation-server = utf8mb4_unicode_ci
 - [ ] MySQL 监听 0.0.0.0：`sudo netstat -tlnp | grep 3306`
 - [ ] MySQL 用户已创建：`SELECT user, host FROM mysql.user WHERE user = 'MyNotes';`
 - [ ] .env 文件已创建：`cat .env`
-- [ ] docker-compose.yml 包含 extra_hosts 配置
+- [ ] docker compose.yml 包含 extra_hosts 配置
 
 然后运行：
 
@@ -399,8 +399,8 @@ collation-server = utf8mb4_unicode_ci
 或手动启动：
 
 ```bash
-docker-compose up -d
-docker-compose logs -f backend
+docker compose up -d
+docker compose logs -f backend
 ```
 
 ---

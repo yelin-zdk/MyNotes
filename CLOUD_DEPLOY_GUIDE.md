@@ -164,17 +164,17 @@ sudo systemctl enable docker
 
 # 验证 Docker 版本
 docker --version
-docker-compose --version
+docker compose --version
 ```
 
 ### 第七步：停止旧容器
 
 ```bash
 # 查看当前运行的容器
-docker-compose ps
+docker compose ps
 
 # 停止并删除旧容器
-docker-compose down
+docker compose down
 
 # 确认容器已停止
 docker ps -a | grep mynotes
@@ -184,16 +184,16 @@ docker ps -a | grep mynotes
 
 ```bash
 # 重新构建镜像并启动（推荐 - 确保使用最新代码）
-docker-compose up -d --build
+docker compose up -d --build
 
 # 或者只启动（如果代码没变化）
-docker-compose up -d
+docker compose up -d
 
 # 等待服务启动
 sleep 10
 
 # 查看容器状态
-docker-compose ps
+docker compose ps
 ```
 
 **预期输出：**
@@ -207,7 +207,7 @@ mynotes-frontend     mynotes-frontend        Up XX seconds (healthy)  0.0.0.0:30
 
 ```bash
 # 1. 查看后端日志（应该看到成功信息）
-docker-compose logs backend | tail -30
+docker compose logs backend | tail -30
 
 # 应该看到：
 # ✓ Environment variables validated successfully
@@ -215,7 +215,7 @@ docker-compose logs backend | tail -30
 # ✓ Server is running on port 3001
 
 # 2. 查看前端日志
-docker-compose logs frontend | tail -20
+docker compose logs frontend | tail -20
 
 # 3. 测试 API 健康检查
 curl http://localhost:3001/api/health
@@ -229,7 +229,7 @@ curl http://localhost:3000
 # 应该返回 HTML 内容
 
 # 5. 查看实时日志
-docker-compose logs -f
+docker compose logs -f
 
 # 按 Ctrl+C 退出日志查看
 ```
@@ -303,8 +303,8 @@ After=docker.service mysql.service
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=/home/dk/projects/MyNotes
-ExecStart=/usr/bin/docker-compose up -d
-ExecStop=/usr/bin/docker-compose down
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose down
 TimeoutStartSec=0
 
 [Install]
@@ -329,7 +329,7 @@ sudo systemctl status mynotes.service
 
 ### 方式二：利用 Docker 的 restart 策略
 
-docker-compose.yml 已配置 `restart: unless-stopped`，所以只需确保 Docker 开机自启：
+docker compose.yml 已配置 `restart: unless-stopped`，所以只需确保 Docker 开机自启：
 
 ```bash
 sudo systemctl enable docker
@@ -346,8 +346,8 @@ sudo systemctl enable mysql
 
 ```bash
 # 查看详细错误日志
-docker-compose logs backend
-docker-compose logs frontend
+docker compose logs backend
+docker compose logs frontend
 
 # 常见原因：
 # 1. 环境变量缺失 -> 检查 .env 文件
@@ -366,8 +366,8 @@ cat .env  # 检查 .env 文件
 vi .env   # 编辑并填入正确的值
 
 # 重启服务
-docker-compose down
-docker-compose up -d
+docker compose down
+docker compose up -d
 ```
 
 ### 问题 3: 数据库连接失败
@@ -403,7 +403,7 @@ docker inspect mynotes-backend | grep -A 10 Health
 # 3. 数据库连接失败 -> 检查 MySQL
 
 # 重启容器
-docker-compose restart backend
+docker compose restart backend
 ```
 
 ### 问题 5: Git pull 失败
@@ -431,7 +431,7 @@ ping github.com
 
 ```bash
 # 查看所有容器
-docker-compose ps
+docker compose ps
 
 # 查看资源使用
 docker stats mynotes-backend mynotes-frontend
@@ -448,19 +448,19 @@ du -sh backend/logs/
 
 ```bash
 # 查看实时日志
-docker-compose logs -f
+docker compose logs -f
 
 # 查看最近 100 行
-docker-compose logs --tail 100
+docker compose logs --tail 100
 
 # 只看后端
-docker-compose logs -f backend
+docker compose logs -f backend
 
 # 只看前端
-docker-compose logs -f frontend
+docker compose logs -f frontend
 
 # 保存日志到文件
-docker-compose logs > /tmp/mynotes-logs-$(date +%Y%m%d).log
+docker compose logs > /tmp/mynotes-logs-$(date +%Y%m%d).log
 ```
 
 ### 清理和优化
@@ -516,14 +516,14 @@ sudo systemctl status mysql
 sudo systemctl status docker
 
 # 6. 停止旧容器
-docker-compose down
+docker compose down
 
 # 7. 重新构建并启动
-docker-compose up -d --build
+docker compose up -d --build
 
 # 8. 验证服务
-docker-compose ps
-docker-compose logs backend | tail -20
+docker compose ps
+docker compose logs backend | tail -20
 curl http://localhost:3001/api/health
 ```
 
@@ -560,11 +560,11 @@ curl http://localhost:3001/api/health
 |------|------|
 | 快速部署 | `./deploy-cloud.sh` |
 | 诊断检查 | `./check-services.sh` |
-| 启动服务 | `docker-compose up -d` |
-| 停止服务 | `docker-compose down` |
-| 重启服务 | `docker-compose restart` |
-| 查看状态 | `docker-compose ps` |
-| 查看日志 | `docker-compose logs -f` |
-| 重新构建 | `docker-compose up -d --build` |
+| 启动服务 | `docker compose up -d` |
+| 停止服务 | `docker compose down` |
+| 重启服务 | `docker compose restart` |
+| 查看状态 | `docker compose ps` |
+| 查看日志 | `docker compose logs -f` |
+| 重新构建 | `docker compose up -d --build` |
 | 进入容器 | `docker exec -it mynotes-backend sh` |
 | 测试 API | `curl http://localhost:3001/api/health` |

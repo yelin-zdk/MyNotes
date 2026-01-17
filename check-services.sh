@@ -58,11 +58,11 @@ echo ""
 
 # 3. 检查项目目录
 echo "3. 检查项目目录..."
-if [ -f "docker-compose.yml" ]; then
-    echo -e "${GREEN}✓ 找到 docker-compose.yml${NC}"
+if [ -f "docker compose.yml" ]; then
+    echo -e "${GREEN}✓ 找到 docker compose.yml${NC}"
     echo "  当前目录: $(pwd)"
 else
-    echo -e "${RED}✗ 未找到 docker-compose.yml${NC}"
+    echo -e "${RED}✗ 未找到 docker compose.yml${NC}"
     ERROR_COUNT=$((ERROR_COUNT + 1))
     echo "  请确保在 MyNotes 项目根目录下运行此脚本"
     echo "  使用: cd /path/to/MyNotes"
@@ -109,7 +109,7 @@ echo ""
 
 # 5. 检查 Docker 容器
 echo "5. 检查 Docker 容器..."
-if command -v docker-compose &> /dev/null || command -v docker &> /dev/null; then
+if command -v docker compose &> /dev/null || command -v docker &> /dev/null; then
     CONTAINERS=$(docker ps -a --filter "name=mynotes" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" 2>/dev/null)
 
     if [ -n "$CONTAINERS" ]; then
@@ -145,7 +145,7 @@ if command -v docker-compose &> /dev/null || command -v docker &> /dev/null; the
         fi
     else
         echo -e "${YELLOW}⚠ 未找到 MyNotes 容器${NC}"
-        echo "  容器可能未启动，需要运行: docker-compose up -d"
+        echo "  容器可能未启动，需要运行: docker compose up -d"
     fi
 else
     echo -e "${RED}✗ Docker 命令不可用${NC}"
@@ -176,9 +176,9 @@ echo ""
 # 7. 测试数据库连接
 echo "7. 测试数据库连接..."
 if [ -f ".env" ]; then
-    DB_HOST=$(grep "^DB_HOST=" docker-compose.yml | cut -d'=' -f2 | tr -d ' ' || echo "10.0.0.8")
-    DB_USER=$(grep "^DB_USER=" docker-compose.yml | cut -d'=' -f2 | tr -d ' ' || echo "MyNotes")
-    DB_NAME=$(grep "^DB_NAME=" docker-compose.yml | cut -d'=' -f2 | tr -d ' ' || echo "MyNotes")
+    DB_HOST=$(grep "^DB_HOST=" docker compose.yml | cut -d'=' -f2 | tr -d ' ' || echo "10.0.0.8")
+    DB_USER=$(grep "^DB_USER=" docker compose.yml | cut -d'=' -f2 | tr -d ' ' || echo "MyNotes")
+    DB_NAME=$(grep "^DB_NAME=" docker compose.yml | cut -d'=' -f2 | tr -d ' ' || echo "MyNotes")
     DB_PASSWORD=$(grep "^DB_PASSWORD=" .env | cut -d'=' -f2)
 
     echo "  尝试连接: $DB_USER@$DB_HOST/$DB_NAME"
@@ -258,8 +258,8 @@ else
     echo "1. 根据上述错误信息，依次解决每个问题"
     echo "2. 如果 MySQL 或 Docker 未运行，先启动它们"
     echo "3. 如果缺少 .env 文件，创建它并填入必需的环境变量"
-    echo "4. 如果容器未运行，执行: docker-compose up -d"
-    echo "5. 查看详细日志: docker-compose logs -f"
+    echo "4. 如果容器未运行，执行: docker compose up -d"
+    echo "5. 查看详细日志: docker compose logs -f"
 fi
 echo ""
 
@@ -267,12 +267,12 @@ echo ""
 echo "======================================"
 echo "快捷操作命令"
 echo "======================================"
-echo "启动所有服务:     docker-compose up -d"
-echo "停止所有服务:     docker-compose down"
-echo "重启所有服务:     docker-compose restart"
-echo "查看服务状态:     docker-compose ps"
-echo "查看实时日志:     docker-compose logs -f"
-echo "查看后端日志:     docker-compose logs -f backend"
-echo "查看前端日志:     docker-compose logs -f frontend"
-echo "重新构建启动:     docker-compose up -d --build"
+echo "启动所有服务:     docker compose up -d"
+echo "停止所有服务:     docker compose down"
+echo "重启所有服务:     docker compose restart"
+echo "查看服务状态:     docker compose ps"
+echo "查看实时日志:     docker compose logs -f"
+echo "查看后端日志:     docker compose logs -f backend"
+echo "查看前端日志:     docker compose logs -f frontend"
+echo "重新构建启动:     docker compose up -d --build"
 echo "======================================"
