@@ -24,7 +24,7 @@ services:
       - COS_SECRET_KEY=${COS_SECRET_KEY}
       - COS_BUCKET=${COS_BUCKET}
       - COS_REGION=${COS_REGION}
-      - CORS_ORIGIN=http://mynotes.dekun.vip,https://mynotes.dekun.vip
+      - CORS_ORIGIN=http://mynotes.dekun.vip,https://mynotes.dekun.vip,http://175.24.163.40:3000,http://175.24.163.40:3001
     volumes:
       - ./backend/uploads:/app/uploads
       - ./backend/logs:/app/logs
