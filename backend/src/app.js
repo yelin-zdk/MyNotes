@@ -81,9 +81,39 @@ app.use((err, req, res, next) => {
   });
 });
 
+// Environment variable validation
+const validateEnvironment = () => {
+  const required = [
+    'DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASSWORD',
+    'JWT_SECRET', 'COS_SECRET_ID', 'COS_SECRET_KEY',
+    'COS_BUCKET', 'COS_REGION'
+  ];
+
+  const missing = required.filter(key => !process.env[key]);
+
+  if (missing.length > 0) {
+    console.error('CRITICAL: Missing required environment variables:');
+    missing.forEach(key => console.error(`  - ${key}`));
+    console.error('\nSet these variables in docker-compose.yml or .env file');
+    process.exit(1);
+  }
+
+  // Validate JWT_SECRET strength
+  if (process.env.JWT_SECRET.length < 32) {
+    console.error('CRITICAL: JWT_SECRET must be at least 32 characters');
+    console.error(`Current length: ${process.env.JWT_SECRET.length}`);
+    process.exit(1);
+  }
+
+  console.log('Environment variables validated successfully');
+};
+
 // Start server
 const startServer = async () => {
   try {
+    // Validate environment variables
+    validateEnvironment();
+
     // Test database connection
     await testConnection();
 
