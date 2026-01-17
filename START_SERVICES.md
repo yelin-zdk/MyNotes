@@ -4,7 +4,7 @@
 
 ```bash
 # 1. 进入项目目录
-cd /path/to/MyNotes
+cd /home/dk/projects/MyNotes
 
 # 2. 启动所有服务
 docker-compose up -d
@@ -35,10 +35,10 @@ sudo systemctl enable docker
 
 ```bash
 # 进入 MyNotes 项目目录
-cd /path/to/MyNotes
+cd /home/dk/projects/MyNotes
 
 # 例如：
-# cd /root/MyNotes
+# cd /home/dk/projects/MyNotes
 # 或
 # cd /home/ubuntu/MyNotes
 ```
@@ -295,7 +295,7 @@ fi
 
 # 进入项目目录
 echo "3. 进入项目目录..."
-cd /path/to/MyNotes || exit 1
+cd /home/dk/projects/MyNotes || exit 1
 
 # 启动服务
 echo "4. 启动 Docker 服务..."

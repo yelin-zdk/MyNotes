@@ -15,7 +15,7 @@ scp check-services.sh root@your-server-ip:/path/to/MyNotes/
 
 # 或者使用 git pull（如果脚本已提交）
 ssh root@your-server-ip
-cd /path/to/MyNotes
+cd /home/dk/projects/MyNotes
 git pull
 ```
 
@@ -26,7 +26,7 @@ git pull
 ssh root@your-server-ip
 
 # 进入项目目录
-cd /path/to/MyNotes
+cd /home/dk/projects/MyNotes
 
 # 赋予执行权限（首次需要）
 chmod +x start.sh check-services.sh
@@ -79,7 +79,7 @@ sudo systemctl start docker   # 如果未运行
 ### 第二步：进入项目目录
 
 ```bash
-cd /path/to/MyNotes
+cd /home/dk/projects/MyNotes
 
 # 例如：
 # cd /root/MyNotes
@@ -249,7 +249,7 @@ After=docker.service mysql.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-WorkingDirectory=/path/to/MyNotes
+WorkingDirectory=/home/dk/projects/MyNotes
 ExecStart=/usr/bin/docker-compose up -d
 ExecStop=/usr/bin/docker-compose down
 TimeoutStartSec=0
@@ -364,7 +364,7 @@ docker-compose down -v
 1. **使用自动化脚本（最简单）：**
    ```bash
    ssh root@your-server-ip
-   cd /path/to/MyNotes
+   cd /home/dk/projects/MyNotes
    ./start.sh
    ```
 
@@ -375,7 +375,7 @@ docker-compose down -v
 3. **手动启动（最灵活）：**
    ```bash
    ssh root@your-server-ip
-   cd /path/to/MyNotes
+   cd /home/dk/projects/MyNotes
    docker-compose up -d
    docker-compose ps
    ```

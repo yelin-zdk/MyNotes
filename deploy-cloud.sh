@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 # 项目目录（根据实际情况修改）
-PROJECT_DIR="${PROJECT_DIR:-/root/MyNotes}"
+PROJECT_DIR="${PROJECT_DIR:-/home/dk/projects/MyNotes}"
 
 echo -e "${BLUE}步骤 1/8: 进入项目目录${NC}"
 cd "$PROJECT_DIR" || {

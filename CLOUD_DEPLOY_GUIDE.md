@@ -9,7 +9,7 @@
 ssh root@your-server-ip
 
 # 2. 进入项目目录
-cd /root/MyNotes  # 根据你的实际路径修改
+cd /home/dk/projects/MyNotes
 
 # 3. 拉取最新代码（包含新的脚本）
 git pull origin main
@@ -49,12 +49,8 @@ ssh ubuntu@your-server-ip
 ### 第二步：进入项目目录
 
 ```bash
-# 进入 MyNotes 项目目录（根据实际情况修改）
-cd /root/MyNotes
-# 或
-cd /home/ubuntu/MyNotes
-# 或
-cd /var/www/MyNotes
+# 进入 MyNotes 项目目录
+cd /home/dk/projects/MyNotes
 
 # 确认当前目录
 pwd
@@ -306,7 +302,7 @@ After=docker.service mysql.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-WorkingDirectory=/root/MyNotes
+WorkingDirectory=/home/dk/projects/MyNotes
 ExecStart=/usr/bin/docker-compose up -d
 ExecStop=/usr/bin/docker-compose down
 TimeoutStartSec=0
@@ -494,7 +490,7 @@ docker system prune -a
 
 ```bash
 ssh root@your-server-ip
-cd /root/MyNotes
+cd /home/dk/projects/MyNotes
 git pull origin main
 chmod +x deploy-cloud.sh
 ./deploy-cloud.sh
@@ -507,7 +503,7 @@ chmod +x deploy-cloud.sh
 ssh root@your-server-ip
 
 # 2. 进入项目目录
-cd /root/MyNotes
+cd /home/dk/projects/MyNotes
 
 # 3. 拉取最新代码
 git pull origin main
