@@ -572,8 +572,17 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
             className={`px-4 py-2.5 rounded-xl border-2 border-primary text-text-main hover:bg-primary/5 hover:border-primary text-sm font-black transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 ${isPublishing ? 'opacity-50 cursor-not-allowed' : ''}`}
             title="保存当前内容 (Ctrl+S / Cmd+S)"
           >
-            <span className="material-symbols-outlined text-[18px]">save</span>
-            <span>保存</span>
+            {isPublishing ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent"></div>
+                <span>保存中...</span>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-[18px]">save</span>
+                <span>保存</span>
+              </>
+            )}
           </button>
           <button
             onClick={handleSaveDraft}
@@ -581,15 +590,31 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
             className={`px-4 py-2.5 rounded-xl border-2 border-primary text-text-main hover:bg-primary/5 hover:border-primary text-sm font-black transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 ${isPublishing ? 'opacity-50 cursor-not-allowed' : ''}`}
             title="保存为草稿"
           >
-            <span className="material-symbols-outlined text-[18px]">draft</span>
-            <span>保存草稿</span>
+            {isPublishing ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent"></div>
+                <span>保存中...</span>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-[18px]">draft</span>
+                <span>保存草稿</span>
+              </>
+            )}
           </button>
           <button
             onClick={handlePublish}
             disabled={isPublishing}
-            className={`px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-black hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5 active:scale-95 ${isPublishing ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-black hover:bg-primary-hover shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 ${isPublishing ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
-            {isPublishing ? '发布中...' : '发布笔记'}
+            {isPublishing ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                <span>发布中...</span>
+              </>
+            ) : (
+              <span>发布笔记</span>
+            )}
           </button>
           <button
             className={`p-2.5 rounded-xl transition-all ${showSettings ? 'bg-primary/10 text-primary shadow-inner' : 'text-text-muted hover:bg-gray-100 dark:hover:bg-white/5'}`}
