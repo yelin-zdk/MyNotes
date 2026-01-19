@@ -4,7 +4,13 @@ const systemConfigController = require('../controllers/systemConfigController');
 const { auth } = require('../middleware/auth');
 const { requireRole } = require('../middleware/permission');
 
-// All system config routes require admin authentication
+// Public route for siteInfo config (read-only)
+router.get('/siteInfo', (req, res) => {
+  req.params.key = 'siteInfo';
+  systemConfigController.getConfigByKey(req, res);
+});
+
+// All other system config routes require admin authentication
 router.get('/', auth, requireRole('Admin'), systemConfigController.getAllConfigs);
 router.get('/:key', auth, requireRole('Admin'), systemConfigController.getConfigByKey);
 router.post('/', auth, requireRole('Admin'), systemConfigController.setConfig);
