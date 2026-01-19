@@ -285,7 +285,38 @@ docker compose build --no-cache frontend
 docker compose up -d frontend
 ```
 
-### 问题 5: 图片上传失败
+### 问题 5: 文件上传大小限制（413 Request Entity Too Large）
+
+**症状**：上传较大文件时返回 413 错误
+
+**原因**：Nginx 或后端的文件大小限制配置不足
+
+**当前配置**（2026-01-19 已更新）：
+- Nginx 限制: **1100MB** (frontend/nginx.conf)
+- 收藏附件限制: **1000MB** (backend/src/controllers/collectionAttachmentController.js)
+- 笔记附件限制: **1000MB** (backend/src/controllers/attachmentController.js)
+- 用户头像限制: **5MB** (backend/src/routes/userRoutes.js)
+- Express 全局限制: **1100MB** (backend/src/app.js)
+
+**解决方案**：
+
+```bash
+# 1. 检查 Nginx 配置（应该已包含 client_max_body_size）
+docker compose exec frontend grep -A 2 "client_max_body_size" /etc/nginx/conf.d/default.conf
+
+# 2. 如果配置正确但仍有问题，重新构建并部署
+./redeploy.sh
+
+# 3. 验证后端配置
+docker compose logs backend | grep -i "limit\|size"
+```
+
+**注意事项**：
+- 上传 1GB 文件需要足够的服务器内存（后端使用 memoryStorage）
+- 上传大文件需要较长时间，确保网络稳定
+- 确保腾讯云 COS 有足够的存储空间
+
+### 问题 6: 图片上传失败
 
 **症状**：上传图片时报错
 
