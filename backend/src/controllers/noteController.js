@@ -75,6 +75,7 @@ class NoteController {
 
       const { count, rows: notes } = await Note.findAndCountAll({
         where,
+        attributes: ['id', 'title', 'excerpt', 'coverImage', 'categoryId', 'status', 'visibility', 'tags', 'createdAt', 'updatedAt'], // 不包含 content，只返回列表需要的字段
         include: [
           {
             model: User,
