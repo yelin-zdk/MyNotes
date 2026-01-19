@@ -26,8 +26,8 @@ app.use(cors({
   origin: allowedOrigins,
   credentials: true
 }));
-app.use(express.json({ limit: '100mb' }));
-app.use(express.urlencoded({ extended: true, limit: '100mb' }));
+app.use(express.json({ limit: '1100mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1100mb' }));
 app.use(limiter);
 
 // Request logging
