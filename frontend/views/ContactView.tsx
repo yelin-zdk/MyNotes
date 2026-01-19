@@ -50,8 +50,8 @@ const ContactView: React.FC<ContactViewProps> = ({ siteInfo, onSendMessage }) =>
 
           <div className="group p-8 bg-white dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col items-center text-center transition-all hover:-translate-y-1 hover:border-primary/30">
             <span className="material-symbols-outlined text-4xl text-primary dark:text-emerald-400 mb-4 group-hover:scale-110 transition-transform">chat</span>
-            <span className="text-sm font-bold text-text-main dark:text-white mb-1">{siteInfo.social}</span>
-            <span className="text-xs text-text-muted">Stay Connected</span>
+            <span className="text-sm font-bold text-text-main dark:text-white mb-1">Stay Connected</span>
+            <span className="text-xs text-text-muted">{siteInfo.social}</span>
           </div>
         </div>
 
