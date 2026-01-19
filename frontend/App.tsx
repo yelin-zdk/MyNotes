@@ -290,16 +290,20 @@ const App: React.FC = () => {
         try {
           const siteInfoResponse = await siteInfoAPI.getSiteInfo();
           if (siteInfoResponse.siteInfo) {
-            setSiteInfo({
-              siteName: siteInfoResponse.siteInfo.siteName,
-              tagline: siteInfoResponse.siteInfo.siteDescription || '',
-              description: siteInfoResponse.siteInfo.siteDescription || '',
-              logoUrl: siteInfoResponse.siteInfo.logo || undefined,
-              faviconUrl: siteInfoResponse.siteInfo.favicon || undefined,
-              contactEmail: siteInfoResponse.siteInfo.contactEmail || undefined,
-              socialLinks: siteInfoResponse.siteInfo.socialLinks || undefined,
-              footerText: siteInfoResponse.siteInfo.footerText || undefined,
-            });
+            // 不要覆盖整个 siteInfo,而是更新特定字段
+            setSiteInfo(prev => ({
+              ...prev,
+              about: {
+                ...prev.about,
+                title: siteInfoResponse.siteInfo.siteName ? `你好，我是 ${siteInfoResponse.siteInfo.siteName}` : prev.about.title,
+                subtitle: siteInfoResponse.siteInfo.siteDescription || prev.about.subtitle,
+                avatar: siteInfoResponse.siteInfo.logo || prev.about.avatar,
+              },
+              contact: {
+                ...prev.contact,
+                email: siteInfoResponse.siteInfo.contactEmail || prev.contact.email,
+              }
+            }));
           }
         } catch (error) {
           console.log('No site info found, using default');
