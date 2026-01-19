@@ -73,6 +73,7 @@ class CollectionController {
 
       const { count, rows: collections } = await Collection.findAndCountAll({
         where,
+        attributes: ['id', 'name', 'description', 'icon', 'color', 'type', 'url', 'categoryId', 'isPublic', 'status', 'visibility', 'userId', 'createdAt', 'updatedAt'], // 包含 description 字段
         include: [
           {
             model: User,
