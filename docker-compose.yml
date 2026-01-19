@@ -12,7 +12,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=3001
       - DB_HOST=host.docker.internal  # Connect to host MySQL via special hostname
       - DB_PORT=3306
@@ -24,6 +24,7 @@ services:
       - COS_SECRET_KEY=${COS_SECRET_KEY}
       - COS_BUCKET=${COS_BUCKET}
       - COS_REGION=${COS_REGION}
+      - COS_BASE_URL=${COS_BASE_URL}
       # CORS 配置 - 允许所有来源（生产环境建议限制具体域名）
       - CORS_ORIGIN=http://mynotes.dekun.vip,https://mynotes.dekun.vip,http://175.24.163.40,http://175.24.163.40:3000,http://localhost:3000
     volumes:
