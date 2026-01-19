@@ -13,6 +13,9 @@ RUN npm ci
 # Copy source files
 COPY . .
 
+# Set environment variable for build
+ENV VITE_API_BASE_URL=/api
+
 # Build application
 RUN npm run build
 
