@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Note, CategoryLevel1, VisibilityLevel } from '../types';
 import MasonryLayout from '../components/MasonryLayout';
 
@@ -7,17 +7,47 @@ interface HomeViewProps {
   notes: Note[];
   categories: CategoryLevel1[];
   onNavigate: (view: View, id?: string) => void;
+  onLoadMore: () => void;
+  hasMore: boolean;
+  isLoading: boolean;
+  cacheCount: number;
 }
 
 type ViewMode = 'grid' | 'list';
 
-const HomeView: React.FC<HomeViewProps> = ({ notes, categories: l1Data, onNavigate }) => {
+const HomeView: React.FC<HomeViewProps> = ({
+  notes,
+  categories: l1Data,
+  onNavigate,
+  onLoadMore,
+  hasMore,
+  isLoading,
+  cacheCount
+}) => {
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [searchQuery, setSearchQuery] = useState('');
-  
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
   const [selectedL1, setSelectedL1] = useState<string | null>(null);
   const [selectedL2, setSelectedL2] = useState<string | null>(null);
   const [selectedL3, setSelectedL3] = useState<string | null>(null);
+
+  // 滚动加载监听
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = container;
+      // 当滚动到距离底部200px时触发加载
+      if (scrollHeight - scrollTop - clientHeight < 200 && hasMore && !isLoading) {
+        onLoadMore();
+      }
+    };
+
+    container.addEventListener('scroll', handleScroll);
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, [hasMore, isLoading, onLoadMore]);
 
   const l2Data = useMemo(() => l1Data.find(l1 => l1.name === selectedL1)?.children || [], [selectedL1, l1Data]);
   const l3Data = useMemo(() => l2Data.find(l2 => l2.name === selectedL2)?.children || [], [selectedL2]);
@@ -64,11 +94,10 @@ const HomeView: React.FC<HomeViewProps> = ({ notes, categories: l1Data, onNaviga
 
   const filteredNotes = useMemo(() => {
     return notes.filter(note => {
-      // 搜索筛选 - 搜索标题、摘要和内容
+      // 搜索筛选 - 只搜索标题和摘要（不搜索 content，因为列表接口不返回 content）
       const matchesSearch = searchQuery
         ? note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          note.excerpt?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          note.content?.toLowerCase().includes(searchQuery.toLowerCase())
+          note.excerpt?.toLowerCase().includes(searchQuery.toLowerCase())
         : true;
 
       let matchesFilter = true;
@@ -192,16 +221,16 @@ const HomeView: React.FC<HomeViewProps> = ({ notes, categories: l1Data, onNaviga
   };
 
   return (
-    <div className="h-full overflow-y-auto bg-background-light dark:bg-background-dark scroll-smooth">
+    <div ref={scrollContainerRef} className="h-full overflow-y-auto bg-background-light dark:bg-background-dark scroll-smooth">
       <div className="max-w-[1000px] mx-auto p-4 md:p-8 lg:p-12">
         <header className="mb-12 flex flex-col gap-6 animate-fade-in">
           <div className="relative w-full">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
               <span className="material-symbols-outlined text-gray-400">search</span>
             </div>
-            <input 
-              className="h-12 w-full rounded-2xl border-none bg-white dark:bg-surface-dark pl-11 pr-4 text-base shadow-soft ring-1 ring-black/5 dark:ring-white/10 placeholder:text-gray-400 focus:ring-2 focus:ring-primary outline-none transition-all" 
-              placeholder="搜索笔记标题..." 
+            <input
+              className="h-12 w-full rounded-2xl border-none bg-white dark:bg-surface-dark pl-11 pr-4 text-base shadow-soft ring-1 ring-black/5 dark:ring-white/10 placeholder:text-gray-400 focus:ring-2 focus:ring-primary outline-none transition-all"
+              placeholder="搜索笔记标题..."
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -210,7 +239,14 @@ const HomeView: React.FC<HomeViewProps> = ({ notes, categories: l1Data, onNaviga
           <div className="flex items-end justify-between">
             <div>
               <h1 className="text-4xl font-black tracking-tight text-text-main dark:text-white mb-2">我的笔记</h1>
-              <p className="text-lg text-text-muted dark:text-gray-400 leading-relaxed">记录思考、分享技术，见证每一个成长瞬间。</p>
+              <p className="text-lg text-text-muted dark:text-gray-400 leading-relaxed">
+                记录思考、分享技术，见证每一个成长瞬间。
+                {cacheCount > 0 && (
+                  <span className="ml-2 text-sm text-primary">
+                    (已缓存 {cacheCount} 条)
+                  </span>
+                )}
+              </p>
             </div>
             <div className="hidden gap-2 sm:flex p-1.5 bg-gray-100/80 dark:bg-white/5 rounded-2xl border border-gray-200 dark:border-gray-800">
               <button onClick={() => setViewMode('grid')} className={`rounded-xl p-2.5 transition-all ${viewMode === 'grid' ? 'bg-white dark:bg-surface-dark text-primary shadow-soft ring-1 ring-black/5' : 'text-gray-400'}`}><span className="material-symbols-outlined text-[20px]">grid_view</span></button>
@@ -239,20 +275,54 @@ const HomeView: React.FC<HomeViewProps> = ({ notes, categories: l1Data, onNaviga
         </header>
 
         {filteredNotes.length > 0 ? (
-          viewMode === 'grid' ? (
-            <>
-              <MasonryLayout columns={1} gap="2.5rem" className="md:hidden">
+          <>
+            {viewMode === 'grid' ? (
+              <>
+                <MasonryLayout columns={1} gap="2.5rem" className="md:hidden">
+                  {filteredNotes.map((note) => renderNoteCard(note))}
+                </MasonryLayout>
+                <MasonryLayout columns={2} gap="2.5rem" className="hidden md:block">
+                  {filteredNotes.map((note) => renderNoteCard(note))}
+                </MasonryLayout>
+              </>
+            ) : (
+              <div className="flex flex-col gap-6">
                 {filteredNotes.map((note) => renderNoteCard(note))}
-              </MasonryLayout>
-              <MasonryLayout columns={2} gap="2.5rem" className="hidden md:block">
-                {filteredNotes.map((note) => renderNoteCard(note))}
-              </MasonryLayout>
-            </>
-          ) : (
-            <div className="flex flex-col gap-6">
-              {filteredNotes.map((note) => renderNoteCard(note))}
-            </div>
-          )
+              </div>
+            )}
+
+            {/* 加载状态提示 */}
+            {isLoading && (
+              <div className="py-12 text-center animate-fade-in">
+                <div className="inline-flex items-center gap-3 px-6 py-3 bg-white dark:bg-surface-dark rounded-2xl shadow-soft">
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-primary border-t-transparent"></div>
+                  <span className="text-sm font-medium text-text-muted">正在加载更多笔记...</span>
+                </div>
+              </div>
+            )}
+
+            {/* 没有更多数据提示 */}
+            {!hasMore && filteredNotes.length > 0 && (
+              <div className="py-12 text-center animate-fade-in">
+                <div className="inline-flex items-center gap-2 px-6 py-3 bg-gray-50 dark:bg-white/5 rounded-2xl">
+                  <span className="material-symbols-outlined text-gray-400 text-[18px]">check_circle</span>
+                  <span className="text-sm font-medium text-text-muted">已加载全部笔记</span>
+                </div>
+              </div>
+            )}
+
+            {/* 缓存状态提示（开发调试用） */}
+            {cacheCount > 0 && (
+              <div className="py-6 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-lg">
+                  <span className="material-symbols-outlined text-primary text-[16px]">speed</span>
+                  <span className="text-xs font-medium text-primary">
+                    已预缓存 {cacheCount} 条笔记，滚动即可快速显示
+                  </span>
+                </div>
+              </div>
+            )}
+          </>
         ) : (
           <div className="py-32 text-center flex flex-col items-center">
             <div className="w-20 h-20 bg-gray-50 dark:bg-white/5 rounded-3xl flex items-center justify-center text-gray-300 dark:text-gray-700 mb-6">
