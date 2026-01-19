@@ -8,6 +8,17 @@ interface AboutViewProps {
 }
 
 const AboutView: React.FC<AboutViewProps> = ({ profile, siteInfo }) => {
+  // 添加空值检查,防止 profile 或 siteInfo 未定义时崩溃
+  if (!profile || !siteInfo) {
+    return (
+      <div className="h-full overflow-y-auto bg-background-light dark:bg-background-dark font-display flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-xl text-text-muted">加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="h-full overflow-y-auto bg-background-light dark:bg-background-dark font-display">
       <div className="max-w-[800px] mx-auto p-6 md:p-12 lg:p-20">
@@ -28,7 +39,7 @@ const AboutView: React.FC<AboutViewProps> = ({ profile, siteInfo }) => {
         <section className="space-y-12">
           <div className="prose prose-lg dark:prose-invert max-w-none">
             <h2 className="text-2xl font-bold text-text-main dark:text-white mb-6">关于我</h2>
-            {siteInfo.content.split('\n\n').map((para, i) => (
+            {siteInfo.content && siteInfo.content.split('\n\n').map((para, i) => (
               <p key={i}>{para}</p>
             ))}
           </div>
@@ -40,7 +51,7 @@ const AboutView: React.FC<AboutViewProps> = ({ profile, siteInfo }) => {
                 技能
               </h3>
               <div className="flex flex-wrap gap-2">
-                {siteInfo.skills.map(skill => (
+                {siteInfo.skills && siteInfo.skills.map(skill => (
                   <span key={skill} className="px-3 py-1.5 bg-gray-50 dark:bg-white/5 rounded-lg text-sm font-medium text-text-muted border border-gray-100 dark:border-gray-800">
                     {skill}
                   </span>
@@ -54,7 +65,7 @@ const AboutView: React.FC<AboutViewProps> = ({ profile, siteInfo }) => {
                 兴趣爱好
               </h3>
               <ul className="space-y-3 text-sm text-text-muted">
-                {siteInfo.hobbies.map(hobby => (
+                {siteInfo.hobbies && siteInfo.hobbies.map(hobby => (
                   <li key={hobby} className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
                     {hobby}
