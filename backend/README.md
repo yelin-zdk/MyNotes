@@ -129,6 +129,133 @@ npm start
 
 ---
 
+## 文件上传配置
+
+### 上传大小限制（2026-01-19 更新）
+
+本项目支持多种类型的文件上传，不同类型有不同的大小限制：
+
+| 上传类型 | 限制大小 | 配置文件位置 | API 端点 |
+|---------|---------|-------------|---------|
+| 收藏附件 | **1000MB (1GB)** | `controllers/collectionAttachmentController.js:9` | `POST /api/collection-attachments` |
+| 笔记附件 | **1000MB (1GB)** | `controllers/attachmentController.js:9` | `POST /api/attachments` |
+| 用户头像 | **5MB** | `routes/userRoutes.js:12` | `POST /api/users/avatar` |
+
+### 多层限制配置
+
+文件上传经过以下三层限制检查：
+
+#### 1. Nginx 层（前端反向代理）
+```nginx
+# frontend/nginx.conf
+client_max_body_size 1100M;
+```
+- 作用：反向代理层的请求体大小限制
+- 建议：设置为略大于后端限制（留有余地）
+
+#### 2. Express 应用层
+```javascript
+// src/app.js:29-30
+app.use(express.json({ limit: '1100mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1100mb' }));
+```
+- 作用：Express 解析请求体的最大大小
+- 建议：与 Nginx 保持一致或略大
+
+#### 3. Multer 中间件层
+```javascript
+// 收藏附件和笔记附件
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 1000 * 1024 * 1024 // 1000MB (1GB)
+  }
+});
+
+// 用户头像
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024 // 5MB
+  }
+});
+```
+- 作用：实际控制文件大小的最终限制
+- 这是**真正生效**的限制值
+
+### 修改上传限制
+
+如需修改上传大小限制，需要同时修改以下文件：
+
+**1. 修改 Nginx 配置**
+```nginx
+# frontend/nginx.conf
+client_max_body_size <新限制>M;
+```
+
+**2. 修改 Express 配置**
+```javascript
+// backend/src/app.js
+app.use(express.json({ limit: '<新限制>mb' }));
+app.use(express.urlencoded({ extended: true, limit: '<新限制>mb' }));
+```
+
+**3. 修改 Multer 配置**
+```javascript
+// backend/src/controllers/collectionAttachmentController.js
+// backend/src/controllers/attachmentController.js
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: <新限制> * 1024 * 1024 // MB 转 Bytes
+  }
+});
+```
+
+**4. 重新部署**
+```bash
+# 重新构建并启动服务
+docker compose down
+docker compose build --no-cache
+docker compose up -d
+```
+
+### 注意事项
+
+1. **内存使用**
+   - 当前使用 `multer.memoryStorage()`，文件会暂存在内存中
+   - 上传 1GB 文件时，确保服务器有足够的可用内存
+   - 建议：至少预留 2GB 以上的内存空间
+
+2. **上传超时**
+   - 大文件上传需要较长时间
+   - Nginx 默认超时：60秒
+   - 如需上传超大文件，可能需要调整 Nginx 超时设置：
+     ```nginx
+     proxy_connect_timeout 300s;
+     proxy_send_timeout 300s;
+     proxy_read_timeout 300s;
+     ```
+
+3. **存储空间**
+   - 文件最终存储在腾讯云 COS
+   - 确保 COS 有足够的存储空间和流量配额
+
+4. **网络带宽**
+   - 上传速度取决于网络带宽
+   - 1GB 文件在 10Mbps 上传速度下约需 13 分钟
+
+### 常见错误
+
+| 错误代码 | 错误信息 | 原因 | 解决方案 |
+|---------|---------|------|---------|
+| 413 | Request Entity Too Large | Nginx 限制过小 | 增加 `client_max_body_size` |
+| 413 | Payload Too Large | Express 限制过小 | 增加 `express.json` 的 `limit` |
+| 400 | File too large | Multer 限制过小 | 增加 `multer` 的 `fileSize` |
+| 500 | Out of memory | 服务器内存不足 | 增加服务器内存或减小上传限制 |
+
+---
+
 ## 项目结构
 
 ```
@@ -2263,8 +2390,9 @@ server {
         proxy_read_timeout 60s;
     }
 
-    # 文件上传大小限制
-    client_max_body_size 10M;
+    # 文件上传大小限制（已更新为 1100MB，2026-01-19）
+    # 注意：这个值应该大于或等于后端的文件上传限制
+    client_max_body_size 1100M;
 }
 ```
 
