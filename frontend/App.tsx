@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, Note, SiteInfo, CollectionItem, CategoryLevel1, User, VisibilityLevel, SystemConfig, Message } from './types';
-import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI, siteInfoAPI } from './services/api';
+import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI } from './services/api';
 import { guestProfile } from './guestConfig';
 import Sidebar from './components/Sidebar';
 import HomeView from './views/HomeView';
@@ -288,25 +288,13 @@ const App: React.FC = () => {
 
         // 加载站点信息配置
         try {
-          const siteInfoResponse = await siteInfoAPI.getSiteInfo();
-          if (siteInfoResponse.siteInfo) {
-            // 不要覆盖整个 siteInfo,而是更新特定字段
-            setSiteInfo(prev => ({
-              ...prev,
-              about: {
-                ...prev.about,
-                title: siteInfoResponse.siteInfo.siteName ? `你好，我是 ${siteInfoResponse.siteInfo.siteName}` : prev.about.title,
-                subtitle: siteInfoResponse.siteInfo.siteDescription || prev.about.subtitle,
-                avatar: siteInfoResponse.siteInfo.logo || prev.about.avatar,
-              },
-              contact: {
-                ...prev.contact,
-                email: siteInfoResponse.siteInfo.contactEmail || prev.contact.email,
-              }
-            }));
+          const siteInfoResponse = await systemConfigAPI.getConfigByKey('siteInfo');
+          if (siteInfoResponse.config && siteInfoResponse.config.configValue) {
+            const loadedSiteInfo = JSON.parse(siteInfoResponse.config.configValue);
+            setSiteInfo(loadedSiteInfo);
           }
         } catch (error) {
-          console.log('No site info found, using default');
+          console.log('No site info config found, using default');
         }
       } catch (error) {
         console.error('Failed to load data:', error);
