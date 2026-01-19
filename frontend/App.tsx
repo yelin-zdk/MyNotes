@@ -92,6 +92,14 @@ const App: React.FC = () => {
   const [noteCategories, setNoteCategories] = useState<CategoryLevel1[]>([]);
   const [collectionCategories, setCollectionCategories] = useState<CategoryLevel1[]>([]);
 
+  // 笔记分页和缓存状态
+  const [displayedNotes, setDisplayedNotes] = useState<Note[]>([]); // 当前显示的笔记
+  const [cachedNotes, setCachedNotes] = useState<Note[]>([]); // 预缓存的笔记
+  const [currentPage, setCurrentPage] = useState(1); // 当前页码
+  const [hasMoreNotes, setHasMoreNotes] = useState(true); // 是否还有更多笔记
+  const [isLoadingNotes, setIsLoadingNotes] = useState(false); // 是否正在加载
+  const PAGE_SIZE = 10; // 每页显示10条
+
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -107,18 +115,61 @@ const App: React.FC = () => {
 
   const unreadMessagesCount = useMemo(() => messages.filter(m => !m.isRead).length, [messages]);
 
-  // 刷新笔记数据
+  // 刷新笔记数据 - 初始化加载
   const refreshNotes = useCallback(async () => {
     try {
-      const notesResponse = await notesAPI.getAllNotes({ limit: 99999 });
+      setIsLoadingNotes(true);
+      // 首次加载：获取前10条显示 + 10条缓存 = 20条
+      const notesResponse = await notesAPI.getAllNotes({ limit: 20, page: 1 });
       if (notesResponse.notes) {
         const formattedNotes = notesResponse.notes.map(formatNoteFromAPI);
-        setNotes(formattedNotes);
+        setDisplayedNotes(formattedNotes.slice(0, PAGE_SIZE)); // 前10条显示
+        setCachedNotes(formattedNotes.slice(PAGE_SIZE, PAGE_SIZE * 2)); // 后10条缓存
+        setNotes(formattedNotes); // 保留完整列表用于其他功能
+        setCurrentPage(1);
+        setHasMoreNotes(notesResponse.pagination.total > 20);
       }
     } catch (error) {
       console.error('Failed to refresh notes:', error);
+    } finally {
+      setIsLoadingNotes(false);
     }
   }, []);
+
+  // 加载更多笔记 - 滚动加载
+  const loadMoreNotes = useCallback(async () => {
+    if (isLoadingNotes || !hasMoreNotes) return;
+
+    try {
+      setIsLoadingNotes(true);
+
+      // 1. 将缓存的10条添加到显示列表
+      setDisplayedNotes(prev => [...prev, ...cachedNotes]);
+
+      // 2. 获取下一批10条作为新的缓存
+      const nextPage = currentPage + 2; // 因为已经加载了当前页和缓存页
+      const notesResponse = await notesAPI.getAllNotes({ limit: PAGE_SIZE, page: nextPage });
+
+      if (notesResponse.notes && notesResponse.notes.length > 0) {
+        const formattedNotes = notesResponse.notes.map(formatNoteFromAPI);
+        setCachedNotes(formattedNotes);
+        setNotes(prev => [...prev, ...formattedNotes]);
+        setCurrentPage(prev => prev + 1);
+
+        // 检查是否还有更多数据
+        const totalLoaded = displayedNotes.length + cachedNotes.length + formattedNotes.length;
+        setHasMoreNotes(totalLoaded < notesResponse.pagination.total);
+      } else {
+        // 没有更多数据了
+        setCachedNotes([]);
+        setHasMoreNotes(false);
+      }
+    } catch (error) {
+      console.error('Failed to load more notes:', error);
+    } finally {
+      setIsLoadingNotes(false);
+    }
+  }, [cachedNotes, currentPage, displayedNotes.length, hasMoreNotes, isLoadingNotes]);
 
   // 获取单个笔记详情(用于分享链接访问)
   const fetchNoteById = useCallback(async (noteId: string) => {
@@ -146,7 +197,8 @@ const App: React.FC = () => {
   // 刷新收藏数据
   const refreshCollections = useCallback(async () => {
     try {
-      const collectionsResponse = await collectionsAPI.getAllCollections();
+      // 修改：添加合理的分页大小，与笔记保持一致
+      const collectionsResponse = await collectionsAPI.getAllCollections({ limit: 100, page: 1 });
       if (collectionsResponse.collections) {
         const formattedCollections = collectionsResponse.collections.map((col: any) => ({
           id: col.id.toString(),
@@ -457,7 +509,15 @@ const App: React.FC = () => {
   const renderView = () => {
     switch (currentView) {
       case View.HOME:
-        return <HomeView notes={filteredNotes} categories={visibleNoteCategories} onNavigate={navigateTo} />;
+        return <HomeView
+          notes={displayedNotes}
+          categories={visibleNoteCategories}
+          onNavigate={navigateTo}
+          onLoadMore={loadMoreNotes}
+          hasMore={hasMoreNotes}
+          isLoading={isLoadingNotes}
+          cacheCount={cachedNotes.length}
+        />;
       case View.RECENT:
         return <RecentUpdatesView notes={filteredNotes} categories={visibleNoteCategories} onNavigate={navigateTo} />;
       case View.DETAIL:
