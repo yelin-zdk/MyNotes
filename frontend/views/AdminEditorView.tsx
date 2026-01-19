@@ -145,7 +145,7 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
           categoryId,
           status: 'published',
           visibility,
-          coverImage,
+          coverImage: coverImage || null, // 转换 undefined 为 null
         });
       } else {
         // 更新现有笔记
@@ -155,7 +155,7 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
           categoryId,
           status: 'published',
           visibility,
-          coverImage,
+          coverImage: coverImage || null, // 转换 undefined 为 null
         });
       }
 
@@ -213,7 +213,7 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
           categoryId,
           status: 'draft',
           visibility,
-          coverImage,
+          coverImage: coverImage || null, // 转换 undefined 为 null
         });
         // 更新note.id以便后续更新
         note.id = newNote.note.id.toString();
@@ -225,7 +225,7 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
           categoryId,
           status: 'draft',
           visibility,
-          coverImage,
+          coverImage: coverImage || null, // 转换 undefined 为 null
         });
       }
 
@@ -282,7 +282,7 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
           categoryId,
           status: 'draft',
           visibility,
-          coverImage,
+          coverImage: coverImage || null, // 转换 undefined 为 null
         });
         // 更新note.id以便后续更新
         note.id = newNote.note.id.toString();
@@ -295,7 +295,7 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
           categoryId,
           status: note.status, // 保持原有状态
           visibility,
-          coverImage,
+          coverImage: coverImage || null, // 转换 undefined 为 null
         });
         alert('笔记保存成功！');
       }
@@ -441,6 +441,15 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
       reader.readAsDataURL(file);
     });
     setCoverImage(base64);
+  };
+
+  // 删除封面图
+  const handleRemoveCover = () => {
+    setCoverImage(undefined);
+    // 清空文件输入
+    if (coverInputRef.current) {
+      coverInputRef.current.value = '';
+    }
   };
 
 
@@ -653,9 +662,13 @@ const AdminEditorView: React.FC<AdminEditorViewProps> = ({ note, categoryHierarc
                   )}
                 </div>
                 {coverImage && (
-                  <button 
-                    onClick={() => setCoverImage(undefined)}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation(); // 阻止事件冒泡，防止触发上传
+                      handleRemoveCover();
+                    }}
                     className="absolute -top-2 -right-2 w-8 h-8 bg-white dark:bg-surface-dark border border-gray-100 dark:border-gray-800 text-red-500 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-10"
+                    title="删除封面"
                   >
                     <span className="material-symbols-outlined text-sm">close</span>
                   </button>
