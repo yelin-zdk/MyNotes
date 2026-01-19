@@ -67,7 +67,7 @@ function formatNoteFromAPI(note: any): Note {
     id: note.id.toString(),
     title: note.title,
     excerpt: note.excerpt || '',
-    content: note.content,
+    content: note.content || '', // 列表 API 不返回 content，使用空字符串作为默认值
     date: new Date(note.createdAt).toISOString().split('T')[0],
     readTime: '5 min read',
     status: note.status,
