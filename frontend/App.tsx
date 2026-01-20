@@ -566,16 +566,24 @@ const App: React.FC = () => {
       case View.ADMIN_DASHBOARD:
         return <AdminDashboardView notes={notes} categoryHierarchy={noteCategories} onNavigate={navigateTo} onDeleteNote={handleDeleteNote} />;
       case View.ADMIN_EDITOR:
-        // 使用 detailNote(包含完整 content) 或 currentNote(兼容从列表点击进入的情况)
-        const noteToEdit = detailNote || currentNote;
-        return noteToEdit ? <AdminEditorView
+        // 如果是编辑现有笔记（有selectedNoteId），必须等待detailNote加载完成
+        // 这样可以确保编辑器获得完整的content，而不是列表API返回的空content
+        if (selectedNoteId && !detailNote) {
+          // 正在加载现有笔记的完整内容，显示加载状态
+          return (
+            <div className="flex items-center justify-center min-h-screen">
+              <div className="text-center">
+                <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-4"></div>
+                <p className="text-text-muted">加载笔记内容中...</p>
+              </div>
+            </div>
+          );
+        }
+
+        // 使用 detailNote（编辑现有笔记，包含完整 content）或默认空笔记（新建笔记）
+        const noteToEdit = detailNote || { id: '', title: '', excerpt: '', content: '', date: new Date().toISOString().split('T')[0], readTime: '5 min read', status: 'draft', category: '', visibility: 'Public' } as Note;
+        return <AdminEditorView
           note={noteToEdit}
-          categoryHierarchy={visibleNoteCategories}
-          onNavigate={navigateTo}
-          onRefreshNotes={refreshNotes}
-          previousView={previousView}
-        /> : <AdminEditorView
-          note={{ id: '', title: '', excerpt: '', content: '', date: new Date().toISOString().split('T')[0], readTime: '5 min read', status: 'draft', category: '', visibility: 'Public' } as Note}
           categoryHierarchy={visibleNoteCategories}
           onNavigate={navigateTo}
           onRefreshNotes={refreshNotes}
