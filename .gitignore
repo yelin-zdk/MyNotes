@@ -4,12 +4,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Environment variables
+# Environment variables - ALL .env files except .env.example
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+*.env
+!*.env.example
 
 # Logs
 logs/
@@ -40,3 +40,24 @@ build/
 # Temporary files
 *.tmp
 *.bak
+
+# Sensitive files
+summary.md
+*.secret
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Auto-generated config files
+frontend/guestConfig.ts
+
+# Deployment scripts (may contain sensitive info)
+deploy-*.sh
+redeploy.sh
+check-services.sh
+diagnose*.sh
+start.sh
+
+# Claude AI project files
+.claude/
