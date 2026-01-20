@@ -469,7 +469,8 @@ const App: React.FC = () => {
     }
 
     // Detail View - 获取笔记详情并检查权限
-    if (view === View.DETAIL && id) {
+    // Fetch full note data when navigating to detail or editor view
+    if ((view === View.DETAIL || view === View.ADMIN_EDITOR) && id) {
        fetchNoteById(id);
     }
 
@@ -565,8 +566,16 @@ const App: React.FC = () => {
       case View.ADMIN_DASHBOARD:
         return <AdminDashboardView notes={notes} categoryHierarchy={noteCategories} onNavigate={navigateTo} onDeleteNote={handleDeleteNote} />;
       case View.ADMIN_EDITOR:
-        return <AdminEditorView
-          note={currentNote || { id: '', title: '', excerpt: '', content: '', date: new Date().toISOString().split('T')[0], readTime: '5 min read', status: 'draft', category: '', visibility: 'Public' } as Note}
+        // 使用 detailNote(包含完整 content) 或 currentNote(兼容从列表点击进入的情况)
+        const noteToEdit = detailNote || currentNote;
+        return noteToEdit ? <AdminEditorView
+          note={noteToEdit}
+          categoryHierarchy={visibleNoteCategories}
+          onNavigate={navigateTo}
+          onRefreshNotes={refreshNotes}
+          previousView={previousView}
+        /> : <AdminEditorView
+          note={{ id: '', title: '', excerpt: '', content: '', date: new Date().toISOString().split('T')[0], readTime: '5 min read', status: 'draft', category: '', visibility: 'Public' } as Note}
           categoryHierarchy={visibleNoteCategories}
           onNavigate={navigateTo}
           onRefreshNotes={refreshNotes}
