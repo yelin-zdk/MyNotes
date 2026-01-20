@@ -49,8 +49,8 @@ summary.md
 *.p12
 *.pfx
 
-# Auto-generated config files
-frontend/guestConfig.ts
+# Auto-generated config files (commented out - need default file for build)
+# frontend/guestConfig.ts
 
 # Deployment scripts (may contain sensitive info)
 deploy-*.sh
