@@ -272,18 +272,24 @@ const App: React.FC = () => {
         // 加载收藏
         await refreshCollections();
 
-        // 加载留言
-        const messagesResponse = await messagesAPI.getContactMessages();
-        if (messagesResponse.messages) {
-          const formattedMessages = messagesResponse.messages.map((msg: any) => ({
-            id: msg.id.toString(),
-            name: msg.name,
-            email: msg.email,
-            content: msg.content,
-            date: new Date(msg.createdAt).toISOString().replace('T', ' ').substr(0, 16),
-            isRead: msg.isRead || false
-          }));
-          setMessages(formattedMessages);
+        // 加载留言 (仅管理员)
+        if (loggedInUser && (loggedInUser.role === 'Admin' || loggedInUser.role === 'SuperAdmin')) {
+          try {
+            const messagesResponse = await messagesAPI.getContactMessages();
+            if (messagesResponse.messages) {
+              const formattedMessages = messagesResponse.messages.map((msg: any) => ({
+                id: msg.id.toString(),
+                name: msg.name,
+                email: msg.email,
+                content: msg.content,
+                date: new Date(msg.createdAt).toISOString().replace('T', ' ').substr(0, 16),
+                isRead: msg.isRead || false
+              }));
+              setMessages(formattedMessages);
+            }
+          } catch (error) {
+            console.log('Failed to load messages (admin only):', error);
+          }
         }
 
         // 加载站点信息配置
