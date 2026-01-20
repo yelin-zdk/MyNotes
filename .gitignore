@@ -61,3 +61,24 @@ start.sh
 
 # Claude AI project files
 .claude/
+
+# Root directory - only keep README.md and core code
+# Exclude all documentation files
+/CLOUD_DEPLOY_GUIDE.md
+/CONFIG_GUIDE.md
+/CORS_FIX.md
+/DEPLOYMENT.md
+/DEPLOY_STEP_BY_STEP.md
+/DOCKER_MYSQL_CONNECTION.md
+/MYSQL_SETUP.md
+/QUICK_REFERENCE.md
+/SECURITY_CLEANUP.md
+/SERVER_RESTART_GUIDE.md
+/START_SERVICES.md
+/TENCENT_CLOUD_DEPLOY.md
+
+# Docker compose file (contains deployment config)
+/docker-compose.yml
+
+# Git attributes
+/.gitattributes
