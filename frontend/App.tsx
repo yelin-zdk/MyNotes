@@ -472,6 +472,9 @@ const App: React.FC = () => {
     // Fetch full note data when navigating to detail or editor view
     if ((view === View.DETAIL || view === View.ADMIN_EDITOR) && id) {
        fetchNoteById(id);
+    } else if (view === View.ADMIN_EDITOR && !id) {
+       // 新建笔记时，清除之前的 detailNote，确保打开空笔记
+       setDetailNote(null);
     }
 
     // Record previous view when navigating to detail view or editor views
