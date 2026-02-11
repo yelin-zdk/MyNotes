@@ -4,6 +4,7 @@ import { View, Note, SiteInfo, CollectionItem, CategoryLevel1, User, VisibilityL
 import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI } from './services/api';
 import { guestProfile } from './guestConfig';
 import Sidebar from './components/Sidebar';
+import Footer from './components/Footer';
 import HomeView from './views/HomeView';
 import RecentUpdatesView from './views/RecentUpdatesView';
 import PostDetailView from './views/PostDetailView';
@@ -623,14 +624,14 @@ const App: React.FC = () => {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background-light dark:bg-background-dark text-text-main dark:text-gray-100 font-display transition-colors duration-300">
-      <Sidebar 
-        currentView={currentView} 
-        onNavigate={navigateTo} 
-        isDarkMode={isDarkMode} 
+      <Sidebar
+        currentView={currentView}
+        onNavigate={navigateTo}
+        isDarkMode={isDarkMode}
         toggleDarkMode={() => {
           setIsDarkMode(!isDarkMode);
           document.documentElement.classList.toggle('dark');
-        }} 
+        }}
         user={loggedInUser}
         guestConfig={systemConfig.guestProfile}
         onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -640,9 +641,12 @@ const App: React.FC = () => {
         }}
         unreadMessagesCount={unreadMessagesCount}
       />
-      <main className="flex-1 h-full overflow-hidden relative">
-        {renderView()}
-      </main>
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <main className="flex-1 overflow-hidden relative">
+          {renderView()}
+        </main>
+        <Footer />
+      </div>
       <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} onLogin={handleLogin} />
     </div>
   );
