@@ -4,9 +4,14 @@ const systemConfigController = require('../controllers/systemConfigController');
 const { auth } = require('../middleware/auth');
 const { requireRole } = require('../middleware/permission');
 
-// Public route for siteInfo config (read-only)
+// Public routes for guest-accessible configs (read-only)
 router.get('/siteInfo', (req, res) => {
   req.params.key = 'siteInfo';
+  systemConfigController.getConfigByKey(req, res);
+});
+
+router.get('/guestProfile', (req, res) => {
+  req.params.key = 'guestProfile';
   systemConfigController.getConfigByKey(req, res);
 });
 

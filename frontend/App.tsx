@@ -359,16 +359,24 @@ const App: React.FC = () => {
 
         // 加载访客形象配置
         try {
+          console.log('[GuestProfile] Loading guest profile configuration...');
           const guestProfileResponse = await systemConfigAPI.getConfigByKey('guestProfile');
+          console.log('[GuestProfile] Response:', guestProfileResponse);
+
           if (guestProfileResponse.config && guestProfileResponse.config.configValue) {
             const loadedGuestProfile = JSON.parse(guestProfileResponse.config.configValue);
+            console.log('[GuestProfile] Loaded profile:', loadedGuestProfile);
             setSystemConfig(prev => ({
               ...prev,
               guestProfile: loadedGuestProfile
             }));
+            console.log('[GuestProfile] Guest profile updated successfully');
+          } else {
+            console.log('[GuestProfile] No config data in response, using default');
           }
         } catch (error) {
-          console.log('No guest profile config found, using default');
+          console.error('[GuestProfile] Failed to load guest profile:', error);
+          console.log('[GuestProfile] Using default guest profile from guestConfig.ts');
         }
       } catch (error) {
         console.error('Failed to load data:', error);

@@ -48,6 +48,36 @@ const request = async (
   }
 };
 
+// Public request helper (no authentication required)
+const publicRequest = async (
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<any> => {
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+
+  const config: RequestInit = {
+    ...options,
+    headers,
+  };
+
+  try {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Request failed');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Public API request error:', error);
+    throw error;
+  }
+};
+
 // Auth API
 export const authAPI = {
   register: async (username: string, email: string, password: string) => {
@@ -471,6 +501,10 @@ export const systemConfigAPI = {
   },
 
   getConfigByKey: async (key: string) => {
+    // guestProfile should be publicly accessible (no auth required)
+    if (key === 'guestProfile') {
+      return await publicRequest(`/system-config/${key}`);
+    }
     return await request(`/system-config/${key}`);
   },
 
