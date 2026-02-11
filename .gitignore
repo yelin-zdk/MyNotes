@@ -97,6 +97,7 @@ start.sh
 *-secret.yml
 secret-*.yml
 config-*.yml
+docker-compose.yml
 !docker-compose.yml
 
 # Sensitive shell scripts (may contain passwords/credentials)
