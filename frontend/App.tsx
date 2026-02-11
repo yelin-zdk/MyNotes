@@ -303,6 +303,20 @@ const App: React.FC = () => {
         } catch (error) {
           console.log('No site info config found, using default');
         }
+
+        // 加载访客形象配置
+        try {
+          const guestProfileResponse = await systemConfigAPI.getConfigByKey('guestProfile');
+          if (guestProfileResponse.config && guestProfileResponse.config.configValue) {
+            const loadedGuestProfile = JSON.parse(guestProfileResponse.config.configValue);
+            setSystemConfig(prev => ({
+              ...prev,
+              guestProfile: loadedGuestProfile
+            }));
+          }
+        } catch (error) {
+          console.log('No guest profile config found, using default');
+        }
       } catch (error) {
         console.error('Failed to load data:', error);
       }
