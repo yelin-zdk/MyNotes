@@ -1,15 +1,15 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
 
 // Token management
-const getToken = (): string | null => {
+export const getToken = (): string | null => {
   return localStorage.getItem('auth_token');
 };
 
-const setToken = (token: string): void => {
+export const setToken = (token: string): void => {
   localStorage.setItem('auth_token', token);
 };
 
-const removeToken = (): void => {
+export const removeToken = (): void => {
   localStorage.removeItem('auth_token');
 };
 

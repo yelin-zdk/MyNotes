@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, Note, SiteInfo, CollectionItem, CategoryLevel1, User, VisibilityLevel, SystemConfig, Message } from './types';
-import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI } from './services/api';
+import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI, getToken } from './services/api';
 import { guestProfile } from './guestConfig';
 import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
@@ -250,6 +250,39 @@ const App: React.FC = () => {
       alert('删除收藏失败，请重试。');
     }
   }, [refreshCollections]);
+
+  // 检查并恢复登录状态（页面刷新时）
+  useEffect(() => {
+    const restoreLoginState = async () => {
+      const token = getToken();
+      if (token) {
+        try {
+          // 如果有 token，尝试获取当前用户信息
+          const response = await authAPI.getCurrentUser();
+          if (response.user) {
+            setLoggedInUser({
+              id: response.user.id.toString(),
+              username: response.user.username,
+              email: response.user.email,
+              role: response.user.role,
+              avatar: response.user.avatar,
+              nickname: response.user.username,
+              status: 'Active',
+              createdAt: new Date(response.user.createdAt).toISOString().split('T')[0],
+              password: ''
+            });
+          }
+        } catch (error) {
+          console.error('Failed to restore login state:', error);
+          // Token 无效，清除它
+          const { removeToken } = await import('./services/api');
+          removeToken();
+        }
+      }
+    };
+
+    restoreLoginState();
+  }, []); // 只在组件挂载时执行一次
 
   // 从后端 API 加载数据
   useEffect(() => {
@@ -649,7 +682,12 @@ const App: React.FC = () => {
         user={loggedInUser}
         guestConfig={systemConfig.guestProfile}
         onOpenLogin={() => setIsLoginModalOpen(true)}
-        onLogout={() => {
+        onLogout={async () => {
+          try {
+            await authAPI.logout();
+          } catch (error) {
+            console.error('Logout failed:', error);
+          }
           setLoggedInUser(null);
           setCurrentView(View.HOME);
         }}
