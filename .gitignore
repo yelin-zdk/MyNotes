@@ -89,6 +89,24 @@ check-services.sh
 diagnose*.sh
 start.sh
 
+# Sensitive configuration files and scripts
+# Note: docker-compose.yml is still tracked in git
+*-local.yml
+*-prod.yml
+*-production.yml
+*-secret.yml
+secret-*.yml
+config-*.yml
+!docker-compose.yml
+
+# Sensitive shell scripts (may contain passwords/credentials)
+backup-*.sh
+restore-*.sh
+setup-*.sh
+init-*.sh
+*-secret.sh
+secret-*.sh
+
 # Claude AI project files
 .claude/
 
