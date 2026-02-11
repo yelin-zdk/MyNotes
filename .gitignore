@@ -14,10 +14,21 @@ yarn-error.log*
 # Logs
 logs/
 *.log
+backend/logs/
+frontend/logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+pnpm-debug.log*
 
-# Uploads
+# Uploads and user-generated content
 uploads/
 backend/uploads/
+frontend/uploads/
+public/uploads/
+static/uploads/
+media/
 
 # IDE
 .vscode/
@@ -46,8 +57,27 @@ summary.md
 *.secret
 *.key
 *.pem
+*.crt
 *.p12
 *.pfx
+*.jks
+*.keystore
+
+# SSL certificates directory
+ssl/
+/ssl/
+certs/
+/certs/
+
+# Database files and backups
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+database/
+backups/
+*.dump
+*.backup
 
 # Auto-generated config files (commented out - need default file for build)
 # frontend/guestConfig.ts
