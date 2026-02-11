@@ -490,5 +490,3 @@ export const systemConfigAPI = {
     return await request(`/system-config/${key}`, { method: 'DELETE' });
   },
 };
-
-export { getToken, setToken, removeToken };
