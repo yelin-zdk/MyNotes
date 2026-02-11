@@ -94,9 +94,10 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
         try {
           const result = await onUploadFile(file)
           editor.chain().focus().setImage({ src: result.fileUrl }).insertContent('<p></p>').run()
-        } catch (error) {
+        } catch (error: any) {
           console.error('Upload failed:', error)
-          alert(`上传失败: ${file.name}`)
+          const errorMessage = error?.message || error?.toString() || '未知错误'
+          alert(`上传失败: ${file.name}\n原因: ${errorMessage}`)
         }
       }
     }
