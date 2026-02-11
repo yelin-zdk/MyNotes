@@ -53,8 +53,8 @@ summary.md
 # frontend/guestConfig.ts
 
 # Deployment scripts (may contain sensitive info)
-deploy-*.sh
-redeploy.sh
+# deploy-*.sh  # Removed from .gitignore - now tracked in git
+# redeploy.sh  # Removed from .gitignore - now tracked in git
 check-services.sh
 diagnose*.sh
 start.sh
@@ -64,7 +64,7 @@ start.sh
 
 # Root directory - only keep README.md and core code
 # Exclude all documentation files
-/CLOUD_DEPLOY_GUIDE.md
+# /CLOUD_DEPLOY_GUIDE.md  # Removed from .gitignore - now tracked in git
 /CONFIG_GUIDE.md
 /CORS_FIX.md
 /DEPLOYMENT.md
@@ -78,7 +78,7 @@ start.sh
 /TENCENT_CLOUD_DEPLOY.md
 
 # Docker compose file (contains deployment config)
-/docker-compose.yml
+# /docker-compose.yml  # Removed from .gitignore - now tracked in git
 
 # Git attributes
 /.gitattributes
