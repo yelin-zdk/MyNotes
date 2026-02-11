@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { View, Note, SiteInfo, CollectionItem, CategoryLevel1, User, VisibilityLevel, SystemConfig, Message } from './types';
-import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI, getToken } from './services/api';
+import { authAPI, notesAPI, categoriesAPI, collectionsAPI, messagesAPI, systemConfigAPI, usersAPI, getToken, removeToken } from './services/api';
 import { guestProfile } from './guestConfig';
 import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
@@ -255,12 +255,17 @@ const App: React.FC = () => {
   useEffect(() => {
     const restoreLoginState = async () => {
       const token = getToken();
+      console.log('[Auth] Checking for existing token:', token ? 'Token found' : 'No token');
+
       if (token) {
         try {
+          console.log('[Auth] Attempting to restore login state...');
           // 如果有 token，尝试获取当前用户信息
           const response = await authAPI.getCurrentUser();
+          console.log('[Auth] getCurrentUser response:', response);
+
           if (response.user) {
-            setLoggedInUser({
+            const user = {
               id: response.user.id.toString(),
               username: response.user.username,
               email: response.user.email,
@@ -270,12 +275,14 @@ const App: React.FC = () => {
               status: 'Active',
               createdAt: new Date(response.user.createdAt).toISOString().split('T')[0],
               password: ''
-            });
+            };
+            console.log('[Auth] Login state restored successfully:', user.username, user.role);
+            setLoggedInUser(user);
           }
         } catch (error) {
-          console.error('Failed to restore login state:', error);
+          console.error('[Auth] Failed to restore login state:', error);
           // Token 无效，清除它
-          const { removeToken } = await import('./services/api');
+          console.log('[Auth] Removing invalid token');
           removeToken();
         }
       }
@@ -537,11 +544,13 @@ const App: React.FC = () => {
 
   const handleLogin = async (username: string, password: string) => {
     try {
+      console.log('[Auth] Attempting login for:', username);
       // 将 username 参数当作 email 使用（后端需要 email）
       const response = await authAPI.login(username, password);
+      console.log('[Auth] Login response:', response);
 
       // 设置登录用户信息
-      setLoggedInUser({
+      const user = {
         id: response.user.id.toString(),
         username: response.user.username,
         email: response.user.email,
@@ -551,12 +560,16 @@ const App: React.FC = () => {
         status: 'Active',
         createdAt: new Date().toISOString().split('T')[0],
         password: '' // 不存储密码
-      });
+      };
+
+      console.log('[Auth] Setting logged in user:', user.username, user.role);
+      console.log('[Auth] Token should be saved in localStorage');
+      setLoggedInUser(user);
 
       setIsLoginModalOpen(false);
       return true;
     } catch (error) {
-      console.error('Login failed:', error);
+      console.error('[Auth] Login failed:', error);
       return false;
     }
   };
