@@ -265,6 +265,19 @@ const App: React.FC = () => {
           console.log('[Auth] getCurrentUser response:', response);
 
           if (response.user) {
+            // 安全处理 createdAt 字段
+            let createdAt = new Date().toISOString().split('T')[0]; // 默认使用当前日期
+            try {
+              if (response.user.createdAt) {
+                const date = new Date(response.user.createdAt);
+                if (!isNaN(date.getTime())) {
+                  createdAt = date.toISOString().split('T')[0];
+                }
+              }
+            } catch (e) {
+              console.warn('[Auth] Invalid createdAt, using current date');
+            }
+
             const user = {
               id: response.user.id.toString(),
               username: response.user.username,
@@ -273,7 +286,7 @@ const App: React.FC = () => {
               avatar: response.user.avatar,
               nickname: response.user.username,
               status: 'Active',
-              createdAt: new Date(response.user.createdAt).toISOString().split('T')[0],
+              createdAt,
               password: ''
             };
             console.log('[Auth] Login state restored successfully:', user.username, user.role);
@@ -549,6 +562,19 @@ const App: React.FC = () => {
       const response = await authAPI.login(username, password);
       console.log('[Auth] Login response:', response);
 
+      // 安全处理 createdAt 字段
+      let createdAt = new Date().toISOString().split('T')[0]; // 默认使用当前日期
+      try {
+        if (response.user.createdAt) {
+          const date = new Date(response.user.createdAt);
+          if (!isNaN(date.getTime())) {
+            createdAt = date.toISOString().split('T')[0];
+          }
+        }
+      } catch (e) {
+        console.warn('[Auth] Invalid createdAt, using current date');
+      }
+
       // 设置登录用户信息
       const user = {
         id: response.user.id.toString(),
@@ -558,7 +584,7 @@ const App: React.FC = () => {
         avatar: response.user.avatar,
         nickname: response.user.username,
         status: 'Active',
-        createdAt: new Date().toISOString().split('T')[0],
+        createdAt,
         password: '' // 不存储密码
       };
 
